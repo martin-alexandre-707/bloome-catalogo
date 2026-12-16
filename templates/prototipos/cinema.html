@@ -1,1 +1,200 @@
-<div class="vp vp-cinema"></div>
+{% set qtd_carrinho = carrinho_qtd|default(0)|int %}
+{% set rotulo_carrinho = "Carrinho, vazio" if qtd_carrinho == 0
+    else ("Carrinho, 1 item" if qtd_carrinho == 1
+    else "Carrinho, " ~ qtd_carrinho ~ " itens") %}
+{% set logado = session.get("cliente_id") %}
+{% set total_pecas = catalogos[0].produtos|length + catalogos[1].produtos|length %}
+{% set destaque_lista = catalogos[0].produtos|selectattr('slug', 'equalto', 'cordao-amarracao')|list %}
+{% set destaque = destaque_lista[0] if destaque_lista else catalogos[0].produtos[0] %}
+{% set pingentes = ['coracao.jpg', 'sao-bento.jpg', 'estrela-do-mar.jpg', 'peixe-colorido.jpg', 'sol.jpg', 'concha-perola.jpg'] %}
+
+<div class="vp vp-cinema">
+    <a class="cn-skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="cn-header">
+        <a class="cn-logo" href="{{ url_for('index') }}" aria-label="Bloome — página inicial">
+            <span class="cn-logo__script">Bloome</span>
+            <svg class="cn-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.5c.7 5.7 4.8 9.8 10.5 10.5-5.7.7-9.8 4.8-10.5 10.5C11.3 16.8 7.2 12.7 1.5 12 7.2 11.3 11.3 7.2 12 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </a>
+        <nav class="cn-nav" aria-label="Navegação principal">
+            <a href="#cn-catalogo">Catálogo</a>
+            <a href="#cn-mare">Cápsula Maré</a>
+            <a href="{{ url_for('sobre') }}">Sobre</a>
+        </nav>
+        <div class="cn-header__acoes">
+            <a class="cn-header__link" href="{{ url_for('carrinho') }}" aria-label="{{ rotulo_carrinho }}">Sacola{% if qtd_carrinho > 0 %} <span class="cn-header__badge" aria-hidden="true">{{ qtd_carrinho }}</span>{% endif %}</a>
+            {% if logado %}
+            <a class="cn-header__link" href="{{ url_for('painel') }}">{{ session.get("cliente_nome") }}</a>
+            {% else %}
+            <a class="cn-header__link" href="{{ url_for('conta') }}">Entrar</a>
+            {% endif %}
+        </div>
+        <span class="cn-progress" aria-hidden="true"></span>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+        {# "Filme sem vídeo": a foto hero é um card que expande até ocupar a tela
+           conforme o scroll; título sai e o destaque entra. Sem suporte a
+           animation-timeline (ou com reduced-motion), o CSS base mostra a
+           mesma história de forma estática: foto, título e destaque visíveis. #}
+        <section class="cn-film" id="cn-topo" aria-labelledby="cn-h1">
+            <div class="cn-stage">
+                <div class="cn-photo">
+                    <img src="{{ url_for('static', filename='imgs/hero-bloome.jpg') }}" alt="Duas modelos usando acessórios artesanais da Bloome: cordão de amarração e colar com pingente" width="800" height="533" fetchpriority="high" decoding="async">
+                </div>
+
+                <div class="cn-intro">
+                    <p class="cn-script">Acessórios artesanais</p>
+                    <h1 class="cn-titulo" id="cn-h1"><span class="cn-mask"><span class="cn-mask__i">Feito à mão.</span></span>
+<span class="cn-mask"><span class="cn-mask__i">Feito pra <em>você</em>.</span></span></h1>
+                    <p class="cn-intro__sub">Cordões, colares e chockers montados do zero, em pequena escala. Escolha o pingente, o modelo e a cor — camurça ou courinho.</p>
+                    <a class="cn-btn cn-btn--ink cn-intro__cta" href="#cn-catalogo">Explorar o catálogo <span aria-hidden="true">↓</span></a>
+                </div>
+
+                <aside class="cn-spot" aria-label="Peça em destaque">
+                    <img class="cn-spot__foto" src="{{ url_for('static', filename='imgs/' + destaque.imagem) }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
+                    <div class="cn-spot__txt">
+                        <p class="cn-spot__nome">{{ destaque.nome }}</p>
+                        <p class="cn-spot__meta">{{ destaque.preco }}{% if destaque.status_exibicao == 'volta_em_breve' %} · Volta em breve{% endif %}</p>
+                        <a class="cn-spot__link" href="{{ url_for('produto', slug=destaque.slug) }}">Ver peça <span aria-hidden="true">→</span></a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="cn-catalogo" id="cn-catalogo" aria-labelledby="cn-cat-titulo">
+            <div class="cn-wrap">
+                <header class="cn-secao-head">
+                    <div>
+                        <p class="cn-script">O catálogo</p>
+                        <h2 class="cn-h2" id="cn-cat-titulo"><span class="cn-mask"><span class="cn-mask__i">{{ total_pecas }} peças, cada uma</span></span>
+<span class="cn-mask"><span class="cn-mask__i">feita à mão.</span></span></h2>
+                    </div>
+                    <p class="cn-secao-head__txt">Monte como preferir: escolha o pingente, o modelo e a cor. Peças do Catálogo Bloome, renovadas com frequência.</p>
+                </header>
+
+                <ul class="cn-grid" role="list">
+                    {% for produto in catalogos[0].produtos %}
+                    <li>
+                        <a class="cn-card" href="{{ url_for('produto', slug=produto.slug) }}">
+                            <span class="cn-card__foto">
+                                <img src="{{ url_for('static', filename='imgs/' + produto.imagem) }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
+                                {% if produto.status_exibicao == 'volta_em_breve' %}<span class="cn-card__tag">Em breve</span>{% endif %}
+                            </span>
+                            <span class="cn-card__info">
+                                <span class="cn-card__nome">{{ produto.nome }}</span>
+                                <span class="cn-card__preco">{{ produto.preco }}</span>
+                            </span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <section class="cn-mare" id="cn-mare" aria-labelledby="cn-mare-titulo">
+            <div class="cn-wrap">
+                <div class="cn-mare__top">
+                    <div>
+                        <h2 class="cn-mare__titulo" id="cn-mare-titulo"><span class="cn-mask"><span class="cn-mask__i cn-mare__script">Cápsula</span></span>
+<span class="cn-mask"><span class="cn-mask__i">Maré</span></span></h2>
+                        <p class="cn-mare__txt">{{ catalogos[1].subtitulo }} Sol, peixe, estrela e concha, feitos à mão em quantidade limitada.</p>
+                        <a class="cn-btn cn-btn--gold" href="#cn-mare-grade">Ver as {{ catalogos[1].produtos|length }} peças <span aria-hidden="true">↓</span></a>
+                    </div>
+                    <figure class="cn-mare__foto">
+                        <img src="{{ url_for('static', filename='imgs/capsula-mare.jpg') }}" alt="Modelo à beira-mar usando os colares da Cápsula Maré" width="533" height="800" loading="lazy" decoding="async">
+                    </figure>
+                </div>
+
+                <ul class="cn-grid cn-grid--mare" id="cn-mare-grade" role="list">
+                    {% for produto in catalogos[1].produtos %}
+                    <li>
+                        <a class="cn-card cn-card--mare" href="{{ url_for('produto', slug=produto.slug) }}">
+                            <span class="cn-card__foto">
+                                <img src="{{ url_for('static', filename='imgs/' + produto.imagem) }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
+                            </span>
+                            <span class="cn-card__info">
+                                <span class="cn-card__nome">{{ produto.nome }}</span>
+                                <span class="cn-card__preco">{{ produto.preco }}</span>
+                            </span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <section class="cn-passos" aria-labelledby="cn-passos-titulo">
+            <div class="cn-wrap">
+                <header class="cn-secao-head">
+                    <div>
+                        <p class="cn-script cn-script--gold">Como funciona</p>
+                        <h2 class="cn-h2 cn-h2--cream" id="cn-passos-titulo"><span class="cn-mask"><span class="cn-mask__i">Três passos,</span></span>
+<span class="cn-mask"><span class="cn-mask__i">uma peça sua.</span></span></h2>
+                    </div>
+                </header>
+
+                <ol class="cn-passos__lista" role="list">
+                    <li class="cn-passo">
+                        <span class="cn-passo__num" aria-hidden="true">01</span>
+                        <h3>Escolha a peça</h3>
+                        <p>Percorra o catálogo e escolha o modelo que combina com você: cordão, colar ou chocker.</p>
+                    </li>
+                    <li class="cn-passo">
+                        <span class="cn-passo__num" aria-hidden="true">02</span>
+                        <h3>Personalize</h3>
+                        <p>Monte como preferir: escolha o pingente e o cordão em camurça ou courinho, nas cores que quiser.</p>
+                        <ul class="cn-pingentes" aria-hidden="true">
+                            {% for arquivo in pingentes %}
+                            <li><img src="{{ url_for('static', filename='imgs/pingentes/' + arquivo) }}" alt="" width="240" height="240" loading="lazy" decoding="async"></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="cn-passo">
+                        <span class="cn-passo__num" aria-hidden="true">03</span>
+                        <h3>Receba ou retire</h3>
+                        <p>Retirada grátis na UNIMA (Cruz das Almas) e em Ponta Verde. Uber Flash a combinar — prazo mínimo de 3 dias úteis para confecção e entrega.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="cn-cta" aria-labelledby="cn-cta-titulo">
+            <div class="cn-wrap cn-cta__inner">
+                <div>
+                    <p class="cn-cta__script">Bora?</p>
+                    <h2 class="cn-cta__titulo" id="cn-cta-titulo"><span class="cn-mask"><span class="cn-mask__i">A sua próxima peça</span></span>
+<span class="cn-mask"><span class="cn-mask__i">está aqui.</span></span></h2>
+                </div>
+                <a class="cn-btn cn-btn--cream cn-btn--grande" href="#cn-catalogo">Escolher minha peça <span aria-hidden="true">↑</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="cn-footer">
+        <div class="cn-wrap">
+            <div class="cn-footer__top">
+                <div>
+                    <p class="cn-footer__tag">Acessórios artesanais, feitos à mão para combinar com você.</p>
+                    <p class="cn-footer__social">Acompanhe a <strong>Bloome</strong> <a href="https://linktr.ee/bloomeacessorios" target="_blank" rel="noopener" aria-label="Acessar o Linktree da Bloome com redes sociais e contatos (abre em nova aba)">linktr.ee/bloomeacessorios ↗</a></p>
+                </div>
+                <ul class="cn-footer__time" role="list">
+                    <li>
+                        <strong>Anthonio Fon</strong>
+                        <span><a href="https://github.com/TonysXD" target="_blank" rel="noopener" aria-label="GitHub do Anthonio Fon (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/anthonio-pontes-fon-4a25a6319/" target="_blank" rel="noopener" aria-label="LinkedIn do Anthonio Fon (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                    <li>
+                        <strong>Martin Alexandre</strong>
+                        <span><a href="https://github.com/martin-alexandre-707" target="_blank" rel="noopener" aria-label="GitHub do Martin Alexandre (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/martin-alexandre-724451409/" target="_blank" rel="noopener" aria-label="LinkedIn do Martin Alexandre (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                    <li>
+                        <strong>Victor Xavier</strong>
+                        <span><a href="https://github.com/victorxavier01" target="_blank" rel="noopener" aria-label="GitHub do Victor Xavier (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/victor-xavier-89a339378/" target="_blank" rel="noopener" aria-label="LinkedIn do Victor Xavier (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                </ul>
+            </div>
+            <p class="cn-footer__copy">© 2026 Bloome · feito à mão em Cruz das Almas, BA</p>
+            <p class="cn-footer__marca" aria-hidden="true">BLOOME<span class="cn-spark">✦</span></p>
+        </div>
+    </footer>
+</div>

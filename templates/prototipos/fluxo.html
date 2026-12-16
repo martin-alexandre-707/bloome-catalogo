@@ -5,25 +5,24 @@
 {% set logado = session.get("cliente_id") %}
 {% set total_pecas = catalogos[0].produtos|length + catalogos[1].produtos|length %}
 
-{# Ícones de linha (24×24) que viram o "pingente" de cada etiqueta no hero. #}
-{% set icones = {
-    'cordao-coracao': '<path d="M12 20s-7-4.35-7-9.5A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/>',
-    'colar-inicial': '<path d="M9 19V5h5.5a3.5 3.5 0 0 1 0 7H9"/>',
-    'cordao-amarracao': '<path d="M5 4c3 5 4 8 4 12M19 4c-3 5-4 8-4 9"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="15" r="1.4"/>',
-    'chocker-fita-pura': '<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>',
-    'cordao-gota': '<path d="M12 4c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C7 10.5 9 8 12 4Z"/>',
-    'colar-sao-bento': '<circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 10.5h5"/>',
-    'chocker-olho-grego': '<path d="M3 12c3.5-5 6.5-7 9-7s5.5 2 9 7c-3.5 5-6.5 7-9 7s-5.5-2-9-7Z"/><circle cx="12" cy="12" r="2.5"/>',
-    'cordao-espinha-p': '<path d="M12 4v16M8 7l8 3M8 12l8 3M8 17l8 3"/>',
-    'cordao-arco-medio': '<path d="M5 17a7 7 0 0 1 14 0"/>',
-    'colar-peixe-torcido': '<path d="M4 12c3-4 7-5 10-2l5-3v10l-5-3c-3 3-7 2-10-2Z"/><circle cx="8" cy="11" r=".8"/>',
-    'chocker-fita-strass': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM18 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/>',
-    'cordao-arco-especial': '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/>',
-    'cordao-sol-medio': '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
-    'colar-peixe-colorido': '<path d="M4 12c3-4 7-5 10-2l5-3v10l-5-3c-3 3-7 2-10-2Z"/><path d="M9 9v6"/>',
-    'chocker-estrela-do-mar': '<path d="M12 4l2.3 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.8 2.7L8.3 13.3l-4-3.7 5.4-.6L12 4Z"/>',
-    'cordao-concha-perola': '<path d="M5 16c0-5 3-9 7-9s7 4 7 9c-2 1.5-4-1-7 0-3 1-5-1.5-7 0Z"/><circle cx="12" cy="12" r="1.5"/>'
-} %}
+{# Peças reais em destaque na vitrine do hero: buscadas por slug no banco
+   (foto, nome e preço nunca fixados no HTML). #}
+{% set destaques_slugs = ['cordao-coracao', 'colar-sao-bento', 'chocker-estrela-do-mar'] %}
+{% set destaques = [] %}
+{% for slug in destaques_slugs %}
+    {% for colecao in catalogos %}
+        {% for produto in colecao.produtos %}
+            {% if produto.slug == slug %}
+                {% set _ = destaques.append({'produto': produto, 'chave': colecao.chave}) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endfor %}
+{% if not destaques %}
+    {% for produto in catalogos[0].produtos[:3] %}
+        {% set _ = destaques.append({'produto': produto, 'chave': catalogos[0].chave}) %}
+    {% endfor %}
+{% endif %}
 
 <div class="vp vp-fluxo">
     <a class="fx-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -46,6 +45,7 @@
             <a class="fx-header__link" href="{{ url_for('conta') }}">Entrar</a>
             {% endif %}
         </div>
+        <span class="fx-progress" aria-hidden="true"></span>
     </header>
 
     <main id="conteudo" tabindex="-1">
@@ -64,55 +64,49 @@
             </div>
 
             <div class="fx-hero__midia">
-                {# Metáfora visual: etiquetas de peça caem soltas e se organizam
-                   nas duas coleções. Decorativa: o catálogo real vem abaixo. #}
-                <div class="fx-visual" aria-hidden="true" data-fx-visual>
-                    <div class="fx-racks">
-                        <div class="fx-rack fx-rack--bloome">
-                            <div class="fx-rack__grid">
-                                {% for p in catalogos[0].produtos %}<span class="fx-slot" data-fx-slot="{{ p.slug }}"></span>{% endfor %}
-                            </div>
-                            <p class="fx-rack__num"><span data-fx-count data-to="{{ catalogos[0].produtos|length }}">0</span></p>
-                            <p class="fx-rack__label">{{ catalogos[0].titulo }}</p>
-                        </div>
-                        <div class="fx-rack fx-rack--mare">
-                            <div class="fx-rack__grid">
-                                {% for p in catalogos[1].produtos %}<span class="fx-slot" data-fx-slot="{{ p.slug }}"></span>{% endfor %}
-                            </div>
-                            <p class="fx-rack__num"><span data-fx-count data-to="{{ catalogos[1].produtos|length }}">0</span></p>
-                            <p class="fx-rack__label">{{ catalogos[1].titulo }}</p>
-                        </div>
-                    </div>
-
-                    <div class="fx-tags">
-                        {% for catalogo in catalogos %}
-                        {% for p in catalogo.produtos %}
-                        <span class="fx-tag fx-tag--{{ catalogo.chave }}" data-fx-tag="{{ p.slug }}">
-                            <svg class="fx-tag__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">{{ icones[p.slug]|safe }}</svg>
-                            <span class="fx-tag__preco">{{ p.preco|replace(',00', '') }}</span>
-                        </span>
-                        {% endfor %}
-                        {% endfor %}
-                    </div>
-
-                    <div class="fx-banner" data-fx-banner>
-                        <span class="fx-banner__mark" aria-hidden="true">B</span>
-                        <span class="fx-banner__txt">
-                            <strong>{{ total_pecas }} peças organizadas para você.</strong>
-                            <small>2 coleções · feito à mão</small>
-                        </span>
-                    </div>
+                <div class="fx-midia__barra">
+                    <p class="fx-midia__rotulo">Destaques da vitrine</p>
+                    <button class="fx-play" type="button" data-fx-play aria-pressed="false" aria-label="Pausar a entrada da vitrine">
+                        <svg class="fx-play__pausa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>
+                        <svg class="fx-play__tocar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+                        <svg class="fx-play__voltar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4.5v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
                 </div>
 
-                <button class="fx-play" type="button" data-fx-play aria-pressed="false" aria-label="Pausar animação das etiquetas">
-                    <svg class="fx-play__pausa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>
-                    <svg class="fx-play__tocar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
-                    <svg class="fx-play__voltar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4.5v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
+                {# Vitrine em atos: composição editorial com peças reais (foto, nome e
+                   preço do banco) + look + selo das 2 coleções. Decorativa: o
+                   catálogo interativo vem logo abaixo. #}
+                <div class="fx-visual" aria-hidden="true" data-fx-visual>
+                    <div class="fx-vitrine">
+                        <div class="fx-vitrine__tray">
+                            {% for item in destaques %}
+                            <div class="fx-peca fx-peca--{{ item.chave }}" data-fx-ato="peca">
+                                <span class="fx-peca__foto">
+                                    <img src="{{ url_for('static', filename='imgs/' + item.produto.imagem) }}" alt="" width="1000" height="1250" decoding="async">
+                                </span>
+                                <span class="fx-peca__info">
+                                    <span class="fx-peca__nome">{{ item.produto.nome }}</span>
+                                    <span class="fx-peca__preco">{{ item.produto.preco }}</span>
+                                </span>
+                            </div>
+                            {% endfor %}
+                            <div class="fx-selo" data-fx-ato="selo">
+                                <p class="fx-selo__script">Feito à mão</p>
+                                <div class="fx-selo__contas">
+                                    <p class="fx-selo__conta"><strong data-fx-count data-to="{{ catalogos[0].produtos|length }}">{{ catalogos[0].produtos|length }}</strong><span>{{ catalogos[0].titulo|replace('Catálogo ', '') }}</span></p>
+                                    <p class="fx-selo__conta"><strong data-fx-count data-to="{{ catalogos[1].produtos|length }}">{{ catalogos[1].produtos|length }}</strong><span>Maré</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <figure class="fx-look" data-fx-ato="look">
+                            <img src="{{ url_for('static', filename='imgs/look-vermelho.jpg') }}" alt="" width="533" height="800" decoding="async">
+                        </figure>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <div class="fx-marquee" aria-hidden="true" data-fx-marquee>
+        <div class="fx-marquee" aria-hidden="true">
             <div class="fx-marquee__track">
                 {% for _ in range(2) %}
                 <div class="fx-marquee__grupo">

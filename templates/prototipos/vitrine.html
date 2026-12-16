@@ -1,1 +1,239 @@
-<div class="vp vp-vitrine"></div>
+{% set qtd_carrinho = carrinho_qtd|default(0)|int %}
+{% set rotulo_carrinho = "Carrinho, vazio" if qtd_carrinho == 0
+    else ("Carrinho, 1 item" if qtd_carrinho == 1
+    else "Carrinho, " ~ qtd_carrinho ~ " itens") %}
+{% set logado = session.get("cliente_id") %}
+{% set total_pecas = catalogos[0].produtos|length + catalogos[1].produtos|length %}
+
+{# Destaques do hero: peças reais escolhidas por slug e buscadas no banco
+   (nunca fixar nome/preço/status no HTML). #}
+{% set destaques_slugs = ['cordao-coracao', 'colar-sao-bento', 'chocker-estrela-do-mar', 'colar-peixe-colorido'] %}
+{% set destaques = [] %}
+{% for slug in destaques_slugs %}
+    {% for colecao in catalogos %}
+        {% for produto in colecao.produtos %}
+            {% if produto.slug == slug %}
+                {% set _ = destaques.append({'produto': produto, 'colecao': colecao.titulo}) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endfor %}
+{% if not destaques %}
+    {% for produto in catalogos[0].produtos[:4] %}
+        {% set _ = destaques.append({'produto': produto, 'colecao': catalogos[0].titulo}) %}
+    {% endfor %}
+{% endif %}
+
+<div class="vp vp-vitrine">
+    <a class="vt-skip" href="#vt-conteudo">Pular para o conteúdo</a>
+
+    <header class="vt-header">
+        <a class="vt-logo" href="{{ url_for('index') }}" aria-label="Bloome — página inicial">
+            <span class="vt-logo__script">Bloome</span>
+            <svg class="vt-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.5c.7 5.7 4.8 9.8 10.5 10.5-5.7.7-9.8 4.8-10.5 10.5C11.3 16.8 7.2 12.7 1.5 12 7.2 11.3 11.3 7.2 12 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </a>
+        <nav class="vt-nav" aria-label="Navegação principal">
+            <a href="#vt-catalogo">Catálogo</a>
+            <a href="#vt-mare">Cápsula Maré</a>
+            <a href="#vt-como">Como comprar</a>
+            <a href="{{ url_for('sobre') }}">Sobre</a>
+        </nav>
+        <div class="vt-header__acoes">
+            <a class="vt-header__link" href="{{ url_for('carrinho') }}" aria-label="{{ rotulo_carrinho }}">Sacola{% if qtd_carrinho > 0 %} <span class="vt-header__badge" aria-hidden="true">{{ qtd_carrinho }}</span>{% endif %}</a>
+            {% if logado %}
+            <a class="vt-header__link" href="{{ url_for('painel') }}">{{ session.get("cliente_nome") }}</a>
+            {% else %}
+            <a class="vt-header__link" href="{{ url_for('conta') }}">Entrar</a>
+            {% endif %}
+        </div>
+        <span class="vt-progress" aria-hidden="true"></span>
+    </header>
+
+    <main id="vt-conteudo" tabindex="-1">
+        <section class="vt-hero" aria-labelledby="vt-h1">
+            <div class="vt-wrap vt-hero__inner">
+                <div class="vt-hero__copy">
+                    <p class="vt-script vt-script--gold">Acessórios artesanais</p>
+                    <h1 class="vt-titulo" id="vt-h1">Do <em>seu jeito</em>, feito à mão.</h1>
+                    <p class="vt-hero__sub">Cordões, colares e chockers montados à mão em pequena escala. Você escolhe o modelo, o pingente e a cor — em camurça ou courinho.</p>
+                    <div class="vt-hero__ctas">
+                        <a class="vt-btn vt-btn--gold" href="#vt-catalogo">Ver o catálogo completo <span aria-hidden="true">↓</span></a>
+                        <a class="vt-btn vt-btn--ghost" href="#vt-mare">Cápsula Maré <span aria-hidden="true">→</span></a>
+                    </div>
+                    <ul class="vt-garantias" role="list">
+                        <li>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l2.5 6.2 6.5 2.3-6.5 2.3L12 19.5l-2.5-6.2L3 11l6.5-2.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                            <span>Feito à mão</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                            <span>Retirada grátis ou Uber Flash</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                            <span>Pix, débito ou crédito</span>
+                        </li>
+                    </ul>
+                </div>
+
+                {# Destaque rotativo: slides empilhados; o ativo entra por um wipe
+                   (clip-path) por cima do anterior, a foto faz pan/zoom e o nome
+                   sobe por trás de uma máscara. O JS alterna data-ativo, o tempo
+                   do rotador (barra abaixo da foto), os dots e o pausar/retomar.
+                   Em reduced-motion a troca é instantânea e não há auto-avanço. #}
+                <aside class="vt-destaque" aria-label="Peça em destaque">
+                    <div class="vt-destaque__palco">
+                        {% for item in destaques %}
+                        <article class="vt-slide" data-vt-slide="{{ loop.index0 }}"{% if loop.first %} data-ativo{% else %} aria-hidden="true" inert{% endif %}>
+                            <img src="{{ url_for('static', filename='imgs/' + item.produto.imagem) }}" alt="Foto de {{ item.produto.nome }}" width="1000" height="1250"{% if not loop.first %} loading="lazy"{% endif %} decoding="async">
+                            <div class="vt-slide__overlay">
+                                <span class="vt-slide__colecao">{{ item.colecao }}</span>
+                                <span class="vt-slide__mask"><span class="vt-slide__nome">{{ item.produto.nome }}</span></span>
+                                <span class="vt-slide__meta">
+                                    <span class="vt-slide__preco">{{ item.produto.preco }}</span>
+                                    {% if item.produto.status_exibicao == 'volta_em_breve' %}<span class="vt-pill vt-pill--gold">Em breve</span>{% endif %}
+                                </span>
+                                <a class="vt-slide__link" href="{{ url_for('produto', slug=item.produto.slug) }}">Ver peça <span aria-hidden="true">→</span></a>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+
+                    <div class="vt-destaque__barra">
+                        <span class="vt-rotador" aria-hidden="true"><span class="vt-rotador__fill" data-vt-rotador></span></span>
+                        <p class="vt-destaque__indice" aria-hidden="true"><span data-vt-atual>01</span> / {{ "%02d"|format(destaques|length) }}</p>
+                        <div class="vt-destaque__dots" role="group" aria-label="Escolher peça em destaque">
+                            {% for item in destaques %}
+                            <button type="button" class="vt-dot" data-vt-dot="{{ loop.index0 }}" aria-label="Ver {{ item.produto.nome }}"{% if loop.first %} aria-current="true"{% endif %}><span class="vt-dot__marca" aria-hidden="true"></span></button>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="vt-pause" data-vt-pause aria-pressed="false" aria-label="Pausar destaque automático">
+                            <svg class="vt-pause__icone vt-pause__icone--pausar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                            <svg class="vt-pause__icone vt-pause__icone--retomar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+                            <span data-vt-pause-txt>Pausar</span>
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="vt-catalogo" id="vt-catalogo" aria-labelledby="vt-catalogo-titulo">
+            <div class="vt-wrap">
+                <header class="vt-secao-head">
+                    <div>
+                        <p class="vt-script">O catálogo</p>
+                        <h2 class="vt-h2" id="vt-catalogo-titulo">Todas as peças, num só lugar.</h2>
+                    </div>
+                    <p class="vt-secao-head__txt">Filtre por coleção ou veja tudo. Cada peça é produzida à mão, sob encomenda.</p>
+                </header>
+
+                <div class="vt-toolbar">
+                    <div class="vt-filtros" role="group" aria-label="Filtrar peças por coleção">
+                        <button type="button" class="vt-filtro" data-vt-filtro="todas" aria-pressed="true">Todas <span class="vt-filtro__qtd" aria-hidden="true">{{ total_pecas }}</span></button>
+                        <button type="button" class="vt-filtro" data-vt-filtro="bloome" data-vt-rotulo="{{ catalogos[0].titulo }}" aria-pressed="false">{{ catalogos[0].titulo }} <span class="vt-filtro__qtd" aria-hidden="true">{{ catalogos[0].produtos|length }}</span></button>
+                        <button type="button" class="vt-filtro" data-vt-filtro="mare" data-vt-rotulo="{{ catalogos[1].titulo }}" aria-pressed="false">{{ catalogos[1].titulo }} <span class="vt-filtro__qtd" aria-hidden="true">{{ catalogos[1].produtos|length }}</span></button>
+                    </div>
+                    <p class="vt-catalogo__status" role="status" aria-live="polite" aria-atomic="true" data-vt-status>Mostrando {{ total_pecas }} peças no total.</p>
+                </div>
+
+                <ul class="vt-grid" role="list">
+                    {% for colecao in catalogos %}
+                    {% for produto in colecao.produtos %}
+                    <li data-vt-card data-colecao="{{ colecao.chave }}">
+                        <a class="vt-card" href="{{ url_for('produto', slug=produto.slug) }}">
+                            <span class="vt-card__foto">
+                                <img src="{{ url_for('static', filename='imgs/' + produto.imagem) }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
+                                {% if produto.status_exibicao == 'volta_em_breve' %}<span class="vt-pill">Em breve</span>{% endif %}
+                            </span>
+                            <span class="vt-card__info">
+                                <span class="vt-card__nome">{{ produto.nome }}</span>
+                                <span class="vt-card__preco">{{ produto.preco }}</span>
+                            </span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <section class="vt-mare" id="vt-mare" aria-labelledby="vt-mare-titulo">
+            <div class="vt-wrap vt-mare__inner">
+                <div>
+                    <h2 class="vt-mare__titulo" id="vt-mare-titulo"><span class="vt-mare__script">Cápsula</span> Maré</h2>
+                    <p class="vt-mare__txt">{{ catalogos[1].subtitulo }} Quatro peças com sol, peixe, estrela-do-mar e concha, feitas à mão em quantidade limitada.</p>
+                    <button type="button" class="vt-btn vt-btn--gold" data-vt-mare>Ver as {{ catalogos[1].produtos|length }} peças <span aria-hidden="true">→</span></button>
+                </div>
+                <figure class="vt-mare__foto">
+                    <img src="{{ url_for('static', filename='imgs/mare-sol.jpg') }}" alt="Modelo usando um colar da Cápsula Maré" width="533" height="800" loading="lazy" decoding="async">
+                </figure>
+            </div>
+        </section>
+
+        <section class="vt-como" id="vt-como" aria-labelledby="vt-como-titulo">
+            <div class="vt-wrap">
+                <header class="vt-secao-head">
+                    <div>
+                        <p class="vt-script">Como comprar</p>
+                        <h2 class="vt-h2" id="vt-como-titulo">Do pedido à sua porta, em três passos.</h2>
+                    </div>
+                </header>
+
+                <ol class="vt-passos" role="list">
+                    <li class="vt-passo">
+                        <span class="vt-passo__num" aria-hidden="true">01</span>
+                        <h3>Escolha a peça</h3>
+                        <p>Percorra o catálogo e escolha o modelo: cordão, colar ou chocker.</p>
+                    </li>
+                    <li class="vt-passo">
+                        <span class="vt-passo__num" aria-hidden="true">02</span>
+                        <h3>Personalize</h3>
+                        <p>Escolha o pingente, o cordão em camurça ou courinho e as cores que quiser.</p>
+                    </li>
+                    <li class="vt-passo">
+                        <span class="vt-passo__num" aria-hidden="true">03</span>
+                        <h3>Receba ou retire</h3>
+                        <p>Retirada grátis na UNIMA (Cruz das Almas) e em Ponta Verde. Uber Flash a combinar — prazo mínimo de 3 dias úteis para confecção e entrega.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="vt-cta" aria-labelledby="vt-cta-titulo">
+            <div class="vt-wrap vt-cta__inner">
+                <div>
+                    <p class="vt-cta__script">Bora?</p>
+                    <h2 class="vt-cta__titulo" id="vt-cta-titulo">Escolha a sua. A gente monta.</h2>
+                </div>
+                <a class="vt-btn vt-btn--cream vt-btn--grande" href="#vt-catalogo">Ver o catálogo completo <span aria-hidden="true">↑</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="vt-footer">
+        <div class="vt-wrap">
+            <div class="vt-footer__top">
+                <div>
+                    <p class="vt-footer__tag">Acessórios artesanais, feitos à mão para combinar com você.</p>
+                    <p class="vt-footer__social">Acompanhe a <strong>Bloome</strong> <a href="https://linktr.ee/bloomeacessorios" target="_blank" rel="noopener" aria-label="Acessar o Linktree da Bloome com redes sociais e contatos (abre em nova aba)">linktr.ee/bloomeacessorios ↗</a></p>
+                </div>
+                <ul class="vt-footer__time" role="list">
+                    <li>
+                        <strong>Anthonio Fon</strong>
+                        <span><a href="https://github.com/TonysXD" target="_blank" rel="noopener" aria-label="GitHub do Anthonio Fon (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/anthonio-pontes-fon-4a25a6319/" target="_blank" rel="noopener" aria-label="LinkedIn do Anthonio Fon (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                    <li>
+                        <strong>Martin Alexandre</strong>
+                        <span><a href="https://github.com/martin-alexandre-707" target="_blank" rel="noopener" aria-label="GitHub do Martin Alexandre (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/martin-alexandre-724451409/" target="_blank" rel="noopener" aria-label="LinkedIn do Martin Alexandre (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                    <li>
+                        <strong>Victor Xavier</strong>
+                        <span><a href="https://github.com/victorxavier01" target="_blank" rel="noopener" aria-label="GitHub do Victor Xavier (abre em nova aba)">GitHub</a> · <a href="https://www.linkedin.com/in/victor-xavier-89a339378/" target="_blank" rel="noopener" aria-label="LinkedIn do Victor Xavier (abre em nova aba)">LinkedIn</a></span>
+                    </li>
+                </ul>
+            </div>
+            <p class="vt-footer__copy">© 2026 Bloome · feito à mão em Cruz das Almas, BA</p>
+            <p class="vt-footer__marca" aria-hidden="true">BLOOME<span class="vt-spark">✦</span></p>
+        </div>
+    </footer>
+</div>

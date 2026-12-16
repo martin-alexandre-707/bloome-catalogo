@@ -63,11 +63,28 @@ def login_requerido(view):
 
 @app.route("/")
 def index():
+    """Home principal desta branch: comparador com a home atual + 3 direções.
+
+    Abre em "Atual" (a home de produção, em iframe) e o seletor embaixo troca
+    para Fluxo/Cinema/Vitrine. O modo teste original continua em `/prototipos`
+    (abrindo em Fluxo).
+    """
+    return render_template(
+        "prototipos/harness.html",
+        catalogos=dados.listar_catalogos(),
+        inicial="atual",
+    )
+
+
+@app.route("/home-atual")
+def home_atual():
+    """Home atual de produção, exibida no iframe da opção "Atual" do comparador."""
     return render_template(
         "index.html",
         current="index",
         catalogos=dados.listar_catalogos(),
     )
+
 
 @app.route("/produtos")
 def produtos():
@@ -76,9 +93,10 @@ def produtos():
     A rota fica como redirecionamento permanente para não quebrar links
     antigos (favoritos do navegador, WhatsApp, `url_for('produtos')` em
     template). 301 diz ao navegador "mudou de endereço de vez": ele passa
-    a ir direto na próxima vez, sem passar por aqui.
+    a ir direto na próxima vez, sem passar por aqui. Nesta branch a home de
+    produção fica em `/home-atual` (a raiz `/` é o comparador).
     """
-    return redirect(url_for("index") + "#catalogo-bloome", code=301)
+    return redirect(url_for("home_atual") + "#catalogo-bloome", code=301)
 
 
 @app.route("/produtos/<slug>")

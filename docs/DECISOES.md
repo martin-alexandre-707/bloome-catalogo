@@ -55,6 +55,10 @@
 | ADR-034 | 2026-11-27 | Estrutura | Aceita | Catálogo completo só na home; `/produtos` vira 301 para `/#catalogo-bloome` (substitui ADR-031) |
 | ADR-035 | 2026-12-15 | Infra | Aceita | Produção free: Render `bloome-catalogo` + Supabase com keep-alive externo; Neon descartado por ora |
 | ADR-039 | 2026-12-16 | Front/Visual | Em progresso (protótipos) | 3 direções interativas de home em `preview-visual-conversao`, atrás do picker em `/prototipos`; design system derivado do PDF (WIP: Fluxo pronta; Cinema e Vitrine pendentes) |
+| ADR-040 | 2026-12-16 | Front/Visual | Proposta (3 direções prontas; aguardando escolha do dono) | Complementa a ADR-039: Cinema e Vitrine implementadas e as 3 direções verificadas; nada promovido |
+| ADR-041 | 2026-12-16 | Front/Visual | Proposta (camada de movimento nas 3; aguardando escolha do dono) | Complementa a ADR-040: barra de progresso, reveals/parallax scroll-driven, entradas e microinterações nas 3 variantes; nada promovido |
+| ADR-042 | 2026-12-16 | Front/Visual | Proposta (coreografia com sentido nas 3; aguardando escolha do dono) | Substitui o hero de etiquetas da Fluxo por vitrine em atos com peças reais; Cinema com transição de cena, títulos em máscara, cascata e destaque em camadas; Vitrine com wipe/pan, texto em máscara, barra de tempo, filtros com FLIP e parallax de ponteiro; nada promovido |
+| ADR-043 | 2026-12-16 | Front/Visual | Aceita para a branch de preview (sem merge na main) | Home principal `/` vira comparador com picker “Atual · Fluxo · Cinema · Vitrine” (Atual = home de produção em iframe via `/home-atual`); `/prototipos` mantém o modo teste abrindo em Fluxo; URLs `?v=0..3`; commit na `preview-visual-conversao` para servidor Render separado |
 
 > **Como ler:** as entradas estão em ordem cronológica. As mais recentes ficam
 > no fim. Use o índice acima para navegar.
@@ -1416,6 +1420,444 @@ Depois de escrever a entrada, adicione uma linha no **Índice**.
   `static/imgs/pingentes/*`, `static/imgs/look-*.jpg`,
   `static/imgs/mare-sol.jpg`, `static/imgs/*.jpg` (17 fotos atualizadas),
   `docs/DESIGN-SYSTEM-BLOOME.md`, `docs/DECISOES.md`, `HANDOFF.md`
+
+---
+
+## ADR-040 — Cinema e Vitrine implementadas + verificação das 3 direções (complementa a ADR-039)
+
+- **Data:** 2026-12-16
+- **Autor:** mentor (IA), a pedido do dono do projeto
+- **Status:** Proposta — as 3 direções estão prontas e verificadas; nada foi
+  promovido para produção e aguarda-se a escolha do dono (Fase 6 da skill
+  `prototype`)
+- **Contexto:** no commit `bd8a604` (ADR-039) só a Fluxo estava implementada;
+  Cinema e Vitrine eram placeholders. Esta ADR registra a implementação das
+  duas, os ajustes feitos, o que foi verificado e o que ainda depende de teste
+  humano. Não substitui a ADR-039 (as 3 direções e o design system continuam os
+  mesmos).
+- **Decisão / implementação:**
+  - **Cinema (`?v=2`)** — `templates/prototipos/cinema.html`,
+    `static/css/prototipos/cinema.css`, `static/js/prototipos/cinema.js`
+    (no-op): "filme sem vídeo" 100% CSS scroll-driven. `.cn-film` com 280vh e
+    `view-timeline-name: --cn-film`; `.cn-stage` sticky, `height: calc(100svh -
+      var(--cn-header-h))` e `top: var(--cn-header-h)` (72px desktop / 64px
+    mobile) para o header sticky não cobrir o palco. `clip-path` da foto
+    `hero-bloome.jpg` expande de card arredondado até `inset(0)` e `img` faz
+    `scale(1.12 → 1)` em `contain 0% → 78%`; `.cn-intro` sai com fade +
+    `translateY(-24px)` em `0% → 38%`; `.cn-spot` entra em `55% → 82%` com
+    dados reais do banco (`cordao-amarracao`, R$ 30,00, "Volta em breve", link
+    `/produtos/cordao-amarracao`, `aria-label="Peça em destaque"`). Desvios
+    combinados: inset inicial `inset(6% 5% 48% 5% round 26px)` no desktop e
+    `inset(5% 5% 36% 5% round 20px)` no mobile (em vez de 30%) para a foto não
+    invadir o título no estado inicial. Fallback estático (foto em card,
+    intro e destaque visíveis, sem sticky/280vh) é a base CSS; o scroll-driven
+    só existe em `@media (prefers-reduced-motion: no-preference) { @supports
+    (animation-timeline: view()) { … } }`. Depois do filme: catálogo Bloome
+    (12 peças, grade 4/2), Cápsula Maré (`#243156`, `capsula-mare.jpg`, 4
+    cards), "Três passos, uma peça sua." (01–03 + faixa de pingentes reais),
+    CTA final, footer com wordmark `BLOOME` + ✦. Keyframes usam `visibility`
+    discreta junto de `opacity`/`transform` para tirar a intro e o destaque da
+    ordem de foco/leitor de tela quando escondidos.
+  - **Vitrine (`?v=3`)** — `templates/prototipos/vitrine.html`,
+    `static/css/prototipos/vitrine.css`, `static/js/prototipos/vitrine.js`
+    (`window.VP.vitrine` com cleanup): tema escuro (tinta/`#1E0D13` + creme +
+    ouro/vinho), header sticky escuro com sacola/entrar reais, hero em 2
+    colunas com H1 "Do seu jeito, feito à mão.", CTAs ("Ver o catálogo
+    completo ↓", "Cápsula Maré →") e 3 garantias (feito à mão, retirada
+    grátis/Uber Flash, Pix/débito/crédito). Destaque rotativo com 4 peças
+    reais buscadas por slug em `catalogos` (`cordao-coracao`,
+    `colar-sao-bento`, `chocker-estrela-do-mar`, `colar-peixe-colorido`):
+    slides empilhados com crossfade por `transition` (opacity 500ms ease +
+    scale 1.04→1 700ms `--vt-ease-out`), índice `01/04`, dots de 44px com
+    `aria-current`, botão pausar/retomar (`aria-pressed` + rótulo dinâmico),
+    auto-avanço de 4s, sem auto-avanço em `prefers-reduced-motion`, slides
+    inativos com `inert` + `aria-hidden="true"` e o timer não avança sobre
+    slide que contém o foco. Catálogo claro (`#E8DEDC`, cards `#FBF8F7`) com
+    filtros `role="group"` + `aria-pressed` (Todas 16 / Catálogo Bloome 12 /
+    Cápsula Maré 4), cards filtrados por `hidden` e contagem em
+    `role="status" aria-live="polite"` ("Mostrando N peças…"). Banda Cápsula
+    Maré (azul-noite + `mare-sol.jpg`) com botão "Ver as 4 peças" que aplica o
+    filtro `mare`, rola até o catálogo (suave só sem reduced-motion) e foca o
+    botão de filtro. "Como comprar" em 3 passos, CTA final e footer com
+    wordmark `BLOOME`. Tudo escopado em `.vp-vitrine`.
+  - **Ajustes fora das variantes:** `harness.html` recebeu
+    `<link rel="icon" href="data:,">` para eliminar o 404 de `/favicon.ico`
+    que aparecia no console (chrome do harness; picker intacto);
+    `fluxo.css` trocou `overflow-x: hidden` por `clip` no root (o `hidden`
+    criava contêiner de scroll e quebrava o `position: sticky` do header; o
+    `clip` mantém o sticky e não gera overflow). O bug de contraste do CTA
+    primário da Fluxo (`.vp-fluxo a` sobrescrevendo `.fx-btn--cream`) foi
+    corrigido com `:where(a)`/`:where(button)`.
+- **Validação (2026-12-16):** Chromium headless via `puppeteer-core` local
+  contra o servidor Flask em `127.0.0.1:5058` (com auto-reload), mais o
+  harness interativo:
+  - **Screenshots** 1440×900 e 390×844 (fold, página inteira e estados das 3),
+    sem overflow horizontal (`scrollWidth == innerWidth` em 1440 e 390).
+  - **Fluxo:** estados da animação (`tocando → pausado → tocando → fim`),
+    `aria-pressed`/rótulos dinâmicos, contadores finais 12/4, CTA "Ver o
+    catálogo ↓" com cor de texto legível, "Rever" reinicia a timeline;
+    reduced-motion mostra estado final organizado, contadores 12/4, banner
+    visível, botão de pausa oculto e marquee sem animação.
+  - **Cinema:** scroll no início/meio/fim do filme (desktop e mobile): foto
+    parte de `inset(6% 5% 48% ...)`/mobile `inset(5% 5% 36% ...)` com `scale
+    1.12` e termina em `inset(0)`/`scale 1`; `.cn-intro` termina com
+    `opacity 0` + `visibility: hidden`; `.cn-spot` termina com `opacity 1`,
+    visível e com texto real "Cordão Amarração R$ 30,00 · Volta em breve";
+    fallback reduced-motion estático (sem sticky/280vh, foto, intro e
+    destaque visíveis).
+  - **Vitrine:** auto-avanço (após 4s), dots, pausa/retomada (não avança
+    pausado), filtros (16/12/4) e texto do `aria-live`, banda Cápsula Maré
+    (aplica filtro, rola até `#vt-catalogo` deixando-o a 84px do topo e foca o
+    botão de filtro), foco no link do slide impede o auto-avanço de
+    escondê-lo, 21 imagens carregam após rolar, reduced-motion sem
+    auto-avanço e com troca manual instantânea (`transition: 0s`), foco
+    visível creme nas seções escuras e tinta nas claras, ordem de Tab inclui
+    skip link/header/hero/dots.
+  - **Console:** sem erros/avisos nem respostas HTTP ≥400 nas 3 variantes
+    (após o stub de favicon). Atalhos do harness testados por teclado: `1`,
+    `→`, `R` trocam/remontam e persistem `?v=N`.
+  - **Não testado (exige humano):** Firefox/Safari reais (o fallback por
+    `@supports` cobre a ausência de `animation-timeline`), leitor de tela
+    (NVDA/VoiceOver), zoom 200%, toque em aparelho real e daltonismo. Os
+    contrastes de texto usam os pares medidos de `docs/DESIGN-SYSTEM-BLOOME.md`;
+    o overlay do destaque da Vitrine tem gradiente escuro sobre a foto
+    (conferido visualmente nas 4 peças, não medido pixel a pixel).
+- **Alternativas consideradas:**
+  - JS de scroll para o Cinema: descartado — CSS scroll-driven roda fora da
+    main thread e não precisa de listener; o fallback estático cobre browsers
+    sem suporte.
+  - Carrossel da Vitrine com `display: none`/keyframes: descartado —
+    `transition` em opacity/transform é interrompível e o `inert` mantém o
+    slide inativo fora do Tab.
+  - Promover uma variante automaticamente: descartado — a skill `prototype`
+    (Fase 6) e o dono exigem a escolha explícita antes de tocar em
+    `templates/index.html`/`static/css/styles.css`.
+- **Consequências:** as três direções estão prontas para o dono comparar em
+  `http://127.0.0.1:5058/prototipos` (`?v=1|2|3`, teclas `1–3`, `←/→`, `R`).
+  Produção intacta; `docs/DECISOES.md` (índice + esta ADR), `HANDOFF.md` e as
+  skills `acessibilidade`/`review-animations` foram atualizados com os
+  aprendizados. Depois da escolha: promover a vencedora (Fase 6) e remover a
+  superfície `/prototipos`.
+- **Arquivos:** `templates/prototipos/cinema.html`,
+  `templates/prototipos/vitrine.html`, `templates/prototipos/harness.html`,
+  `static/css/prototipos/cinema.css`, `static/css/prototipos/vitrine.css`,
+  `static/css/prototipos/fluxo.css`, `static/js/prototipos/vitrine.js`,
+  `.agents/skills/acessibilidade/SKILL.md`,
+  `.agents/skills/review-animations/STANDARDS.md`, `docs/DECISOES.md`,
+  `HANDOFF.md`
+
+---
+
+## ADR-041 — Camada de movimento extra nas 3 direções (complementa a ADR-040)
+
+- **Data:** 2026-12-16
+- **Autor:** mentor (IA), a pedido do dono do projeto
+- **Status:** Proposta — camada de movimento implementada e verificada nas 3
+  direções; nada foi promovido para produção e aguarda-se a escolha do dono
+- **Contexto:** o dono pediu "motions! nos 3" para comparar as direções com
+  mais vida antes de escolher. Complementa a ADR-040 sem alterar as regras de
+  movimento, os dados (tudo continua vindo de `catalogos`/`session` pelo Jinja)
+  nem a produção.
+- **Decisão / implementação:**
+  - **Comum às 3:** `<span class="{fx,cn,vt}-progress" aria-hidden="true">`
+    no fim do `<header>` (2px, ouro, `pointer-events: none`,
+    `transform-origin: 0 50%`), animado por CSS puro com
+    `animation-timeline: scroll(root block)` dentro de
+    `@media (prefers-reduced-motion: no-preference) { @supports
+    (animation-timeline: scroll()) { … } }`; `display: none` em reduced-motion
+    (e invisível por `scaleX(0)` em navegador sem suporte).
+  - **Reveals scroll-driven (`view()`):** mesma cerca
+    `no-preference` + `@supports (animation-timeline: view())`; `animation-range:
+    entry 0% entry 92%` em cabeçalhos de seção, CTA, copy/foto Maré, passos e
+    grid, e `entry 0% entry 60%` na marca do footer (para terminar antes do fim
+    da página). Keyframes novos: `fx-rise`/`cn-rise`/`vt-rise` (opacity 0 +
+    `translateY(16–20px)` → 0), `fx-card-in` (translateY 24px + rotate ±1.2°
+    alternado em `li:nth-child(even)`), `cn-card-in` (translateY 24px + scale
+    0.985), `vt-card-in` (translateY 22px + scale 0.985). A animação fica no
+    **wrapper/section** (`li`, `.cn-secao-head`, `.fx-cta__inner`…), nunca no
+    card clicável (`.fx-card`/`.cn-card`/`.vt-card`), para o `fill: both` não
+    sobrescrever o transform de hover; a base CSS continua estática/visível.
+  - **Parallax suave:** `.fx-mare__foto img`, `.cn-mare__foto img` e
+    `.vt-mare__foto img` derivam `translateY(-4%) → 4%` com `scale(1.09)` em
+    `animation-range: cover 0% cover 100%` (só no `img`, separado do wrapper
+    que faz o reveal).
+  - **Microinteração de hover:** setas/rótulos em `span[aria-hidden="true"]`
+    dos CTAs deslocam 3px na direção da ação (↓, → ou ↑ no CTA final) em 180ms
+    `--*-ease-out`, somente dentro de `@media (hover: hover) and (pointer:
+    fine) and (prefers-reduced-motion: no-preference)`.
+  - **Vitrine (entradas e filtro):** `.vt-hero__copy` (`vt-rise` 620ms) e
+    `.vt-destaque` (`vt-rise` 700ms + 110ms de atraso) entram ao montar; os 4
+    filhos de `.vt-slide__overlay` do slide ativo fazem `vt-slide-txt` (opacity
+    0 + translateY 12px → 0, 480ms, atrasos 40/90/140/190ms) a cada troca de
+    slide; a imagem do slide ativo faz zoom lento `scale(1 → 1.05)` em 4200ms
+    linear e volta a `scale(1)` em 700ms ao desativar (tudo dentro de
+    `no-preference`; reduced-motion força `transform: none` e `transition:
+    none`). No filtro, `aplicarFiltro(nome, animar)` (chamado com `animar=true`
+    nos botões de filtro e na banda Maré) anima cada `.vt-card` visível com
+    WAAPI (`opacity 0 + translateY(10px) scale(0.985)` → normal, 320ms
+    `cubic-bezier(0.23,1,0.32,1)`, atraso `min(índice, 6) × 24ms`, `fill:
+    'backwards'`); as animações ficam em `cardAnims`, são canceladas antes de
+    novo filtro, no cleanup e quando reduced-motion é ativado; sob reduced
+    motion ou sem `Element.animate` o filtro só troca os `hidden`.
+- **Validação (2026-12-16, Chromium headless via `puppeteer-core` contra
+  `127.0.0.1:5058`):**
+  - **Sem overflow:** `scrollWidth == innerWidth` nas 3 em 1440×900 e 390×844
+    (topo e após rolar).
+  - **Fluxo:** progresso `scaleX(0)` no topo → `0.43` a ~35% do scroll; `li` do
+    grid abaixo da dobra com opacity 0 → 1 ao entrar; parallax da foto Maré
+    com `matrix(1.09, …)`; marca do footer opacity 1 no fim da página.
+  - **Cinema:** progresso `scaleX(0)` → `0.46` → `1`; `li` opacity 0 → 1 ao
+    rolar; foto Maré com parallax; footer opacity 1 no fim; filme (2520px em
+    1440) e fallback estático (1118px) intactos.
+  - **Vitrine:** copy/destaque com `vt-rise` concluído; 4 filhos do overlay com
+    `vt-slide-txt`; imagem ativa em `matrix(1.05, …)`; card do grid opacity 0 →
+    1 ao rolar; filtro Maré: 4 animações rodando (delays 0/24/48ms), depois
+    opacity 1, transform `none` e 0 animações restantes, status
+    "Mostrando 4 peças — Cápsula Maré."; banda Maré foca o filtro `mare` e
+    aplica `aria-pressed="true"`; paralaxe da foto Maré ativa.
+  - **Hover:** com `(hover: hover)` e `(pointer: fine)` verdadeiros, `hover()`
+    nos CTAs primários das 3 move a seta (`translateY(3px)`); regras de hover
+    continuam fora de touch/reduced-motion.
+  - **Reduced-motion:** 0 animações em `#stage *` nas 3; barras de progresso
+    `display: none`; `li` opacity 1 antes e depois de rolar; Cinema estático
+    (filme 1118px); imagem do slide da Vitrine `transform: none`; filtro sem
+    animação (0 animações, opacity 1); console sem erros/avisos nem HTTP ≥400.
+    Reexecutados também `test-fluxo-vitrine.mjs` (estados da Fluxo + foco no
+    slide da Vitrine), `test-vitrine.mjs` (auto-avanço, pausa, filtros, banda
+    Maré) e `test-cinema.mjs` (início/meio/fim do filme).
+  - **Não testado (exige humano):** Firefox/Safari reais (sem
+    `animation-timeline` cai na base estática; os keyframes de entrada da
+    Vitrine são CSS comum), leitor de tela, zoom 200%, toque real e hover em
+    dispositivo híbrido.
+- **Alternativas consideradas:**
+  - Biblioteca de scroll (GSAP/ScrollTrigger) ou listeners de scroll/IO para
+    reveals: descartado — CSS scroll-driven roda fora da main thread, não
+    adiciona JS e a base estática já é o fallback.
+  - Aplicar o reveal diretamente em `.fx-card`/`.cn-card`/`.vt-card`:
+    descartado — `animation-fill-mode: both` manteria o transform final e
+    anularia o hover; por isso o alvo é o wrapper `li`/section.
+  - Animar o `li` no filtro da Vitrine: descartado — o `li` já tem reveal
+    scroll-driven; o WAAPI transiente em `.vt-card` só sobrepõe o hover
+    durante os 320ms de entrada e libera o estado final.
+- **Consequências:** as três direções agora têm leitura de progresso, entrada
+  de conteúdo ao rolar, parallax na faixa Maré e microinterações; a Vitrine
+  ganhou entradas no hero/destaque e no filtro. Nada foi promovido; a escolha
+  do dono e a Fase 6 seguem iguais à ADR-040.
+- **Arquivos:** `templates/prototipos/fluxo.html`,
+  `templates/prototipos/cinema.html`, `templates/prototipos/vitrine.html`,
+  `static/css/prototipos/fluxo.css`, `static/css/prototipos/cinema.css`,
+  `static/css/prototipos/vitrine.css`, `static/js/prototipos/vitrine.js`,
+  `.agents/skills/acessibilidade/SKILL.md`,
+  `.agents/skills/review-animations/STANDARDS.md`, `docs/DECISOES.md`,
+  `HANDOFF.md`
+
+---
+
+## ADR-042 - Coreografia com sentido nas 3 direções (substitui o hero de etiquetas da Fluxo; complementa a ADR-041)
+
+- **Data:** 2026-12-16
+- **Autor:** IA (papel Front/Visual) para o time Bloome
+- **Status:** Proposta (coreografia nova nas 3; aguardando escolha do dono)
+- **Contexto:** a camada da ADR-041 (barra de progresso, reveals, parallax de
+  4%) era parecida nas três direções e não ajudava a vender a peça. O dono
+  reprovou o palco de etiquetas caindo da Fluxo ("realmente inútil para uma
+  loja de acessório") e pediu coreografia com propósito nas três. Esta ADR
+  complementa a ADR-040/041 sem reescrevê-las.
+- **Decisão:**
+  - **Fluxo — vitrine em atos (remove as etiquetas):** saem `.fx-tags`,
+    `.fx-racks`, `.fx-slot*`, `.fx-tag*`, `.fx-banner`, o dicionário `icones`
+    e toda a WAAPI de queda/gravidade/organização (incluindo a exceção de
+    `ease-in` da gravidade e o `mulberry32`). O hero passa a ter uma
+    composição editorial com 3 peças reais buscadas por slug em `catalogos`
+    (`cordao-coracao`, `colar-sao-bento`, `chocker-estrela-do-mar`; fallback:
+    3 primeiras do catálogo 0) com foto, nome e preço vindos do banco, o look
+    `look-vermelho.jpg` e um selo "Feito à mão" com os contadores reais das
+    duas coleções (12 e 4). Linha do tempo mestra WAAPI de 2s (pausável e com
+    replay no botão 44×44 `.fx-play`, `aria-pressed` e rótulo dinâmico
+    Pausar/Retomar/Rever): (1) o look abre por `clip-path` e assenta
+    (`scale 1.06 → 1`); (2) as 3 peças chegam em cascata com leve giro
+    (atrasos 230/350/470ms); (3) o selo entra em 560ms e os contadores sobem
+    de 0 aos totais sincronizados ao `currentTime` da animação mestra. O
+    marquee deixa de ser loop infinito e vira faixa dirigida pelo scroll
+    (`animation-timeline: scroll(root block)`, sem IO). Visual decorativo
+    `aria-hidden="true"`; catálogo e links reais seguem abaixo.
+  - **Cinema — plano-sequência com cena e camadas:** títulos com máscara
+    (`.cn-mask`/`.cn-mask__i`, `overflow: hidden` + `translateY(112% → 0)`):
+    o H1 entra em 2 linhas ao carregar (760ms, atrasos 140/250ms) junto com
+    script/sub/CTA (620ms, atrasos 60/420/520ms); os títulos de seção
+    (Catálogo, Cápsula Maré, Três passos, CTA final) sobem presos ao scroll
+    (`view()`, `entry 12% → 58%`, 2ª linha `18% → 66%`). Transição de cena
+    palco → catálogo: no fim do filme (`--cn-film`, `contain 78% → 100%`) o
+    `.cn-stage` sticky recua (`scale 1 → 0.9`) e vira cartão arredondado
+    (`clip-path: inset(0 0 0 0 round 0 → 28px)`) revelando o fundo
+    `--cn-cream-2` do filme enquanto o catálogo sobe. Cards das duas grades e
+    passos entram em cascata por coluna (`entry 6%/12%/18% → 96%/100%`).
+    Destaque em camadas: `.cn-spot__foto` assenta (`scale 1.18 → 1`,
+    `contain 55% → 86%`) e `.cn-spot__txt` desliza da direita
+    (`translateX(16px) → 0`, `contain 62% → 94%`).
+  - **Vitrine — troca teatral, tempo visível e FLIP:** cada slide ativo entra
+    por wipe da esquerda para a direita (`vt-wipe`, `clip-path: inset(0 100% 0 0 → 0)`,
+    760ms) por cima do anterior, que permanece visível sob o novo e só some
+    depois (`transition: opacity 0s linear 760ms`); a foto ativa faz pan/zoom
+    lento (`vt-pan`, `scale 1.05 → 1.13` + `translate3d(-1.4% → 1.4%)`,
+    4200ms linear); o nome sobe por trás de máscara (`.vt-slide__mask` +
+    `vt-mask-up` 620ms, atraso 130ms) e coleção/meta/link seguem em cascata.
+    O rotador ganhou barra de tempo `.vt-rotador` abaixo da foto, dirigida
+    por uma animação WAAPI linear de 4s que substitui o `setInterval` como
+    relógio (pausa/retoma junto com o botão, reinicia em dot/manual, avança
+    ao terminar, não avança enquanto o foco está no slide ativo, some e não
+    roda em reduced-motion). Filtros com FLIP: mede posições antes, aplica
+    `hidden`, e os cards que continuam visíveis deslizam da posição antiga
+    para a nova (`translate(dx, dy) → 0`, 420ms); recém-visíveis entram em
+    cascata (340ms, atraso `min(i,6)×28ms`); refiltro/cleanup/reduced
+    cancelam tudo. Parallax de ponteiro opcional em `(hover: hover) and
+    (pointer: fine)` + no-preference: o palco grava `--vt-px/--vt-py` (-1 a 1)
+    e a foto ativa desloca `translate` ±1,4% com transição de 260ms.
+- **Verificação (2026-12-16, Chromium headless via puppeteer-core, 1440×900 e
+  390×844):**
+  - **Fluxo:** DOM sem `.fx-tag/.fx-rack/.fx-slot/.fx-banner`; 3 peças reais
+    com nomes/preços do banco (Cordão Coração R$ 45,00; Colar São Bento
+    R$ 30,00; Chocker Estrela do Mar R$ 30,00) e imagens carregadas; timeline
+    `tocando → pausado → tocando → fim` com contadores congelando em pausa
+    (8/3) e terminando em 12/4; replay zera e refaz; look final
+    `clip-path: inset(0% round 26px)` e `matrix(1,0,0,1,0,0)`; marquee sai de
+    `matrix(1,...)` para `translateX(-574px)` ao rolar 40%; reduced-motion
+    com 0 animações, contadores 12/4, botão oculto.
+  - **Cinema:** H1 com 2 linhas em máscara (`cn-mask-up`, atrasos distintos,
+    transform final 0; texto "Feito à mão. Feito pra você."); palco no fim do
+    filme: scroll 1150 → `scale(1)`/`inset(0px)`, 1380 → `scale(0.9875)`/
+    `round 3.49px`, 1550 → `scale(0.9398)`/`round 16.84px`, 1700 → `scale(0.9)`/
+    `round 28px`; títulos de seção com `cn-mask-up` e transforms finais 0;
+    cards com `cn-card-in` e opacidade 1 após rolar; footer opacity 1 e
+    progresso 1 no fim; reduced-motion: 0 animações, filme estático 1118px,
+    `clip-path: none`, `transform: none` no destaque.
+  - **Vitrine:** barra de tempo com animação de 4000ms; auto-avanço 0 → 1
+    após 4,1s; pausa congela barra (`playState: paused`, t ≈ 1,1s) e slide
+    após 4,3s; retomada volta a andar e avança para 2; dot 0 reinicia a barra
+    (t ≈ 150ms) e troca o slide; slide ativo com `vt-wipe`, imagem com
+    `vt-pan`; no meio do wipe o novo slide cobre da esquerda para a direita
+    enquanto o anterior segue visível (sem buraco) e some ao fim; FLIP
+    `todas → maré`: 4 animações de 420ms com `translate(0px, 1240.87px) → 0`;
+    `maré → todas`: 4 FLIP de volta + 12 entradas em cascata com atrasos
+    0/28/56/84/112/140/168ms; refiltro no meio cancela sem sobras e estado
+    final `transform: none`, opacidade 1; parallax de ponteiro no canto
+    superior direito grava `--vt-px: 0.8`, `--vt-py: -0.6` e
+    `translate: -1.12% 0.84%`; reduced-motion: barra `display: none`,
+    sem auto-avanço após 4,3s, dot troca instantâneo com 0 animações,
+    filtro com 0 animações, imagem `transform: none`.
+  - **Comum:** sem overflow horizontal em 1440 e 390 nas 3; 0 animações em
+    `#stage *` com reduced-motion (antes e depois de rolar); console limpo e
+    sem HTTP ≥ 400; suítes antigas (`test-motion-check`, `test-fluxo-vitrine`,
+    `test-vitrine`, `test-cinema`, `test-cinema-end`, `test-a11y`,
+    `hover-check`, `footer-check`, `test-fluxo-sticky`) reexecutadas com OK;
+    hover das setas continua `translateY(3px)`.
+  - **Não testado (exige humano):** Firefox/Safari reais, leitores de tela,
+    zoom 200%, toque em aparelho real, hover híbrido e daltonismo.
+- **Alternativas consideradas:**
+  - Manter as etiquetas da Fluxo só com ajustes de curva/ritmo: descartado —
+    o problema era de propósito (não vendia peça), não de execução.
+  - Fazer a transição palco → catálogo com `clip-path` na seção inteira do
+    catálogo: descartado após teste — como a seção é mais alta que a viewport,
+    o corte acontecia fora da tela e o efeito era invisível; a transição foi
+    movida para o palco sticky (recuo + cantos arredondados), que aparece.
+  - Trocar o `setInterval` da Vitrine por `setTimeout` encadeado: descartado —
+    a barra WAAPI já dá o relógio visual e a pausa/retomada exata no mesmo
+    objeto; `setInterval` ficou só como fallback sem WAAPI.
+  - Animar o `li` do card no FLIP: descartado — o `li` carrega o reveal
+    scroll-driven; o FLIP atua no `.vt-card` interno e é cancelado a cada
+    refiltro.
+- **Consequências:** as três direções passam a ter coreografia própria ligada
+  ao produto (vitrine que se monta, filme que vira cartão, vitrine que troca
+  de cena e se reorganiza com FLIP). Some a única exceção de `ease-in` do
+  projeto. Nada foi promovido; escolha do dono e Fase 6 seguem iguais à
+  ADR-040.
+- **Arquivos:** `templates/prototipos/fluxo.html`,
+  `templates/prototipos/cinema.html`, `templates/prototipos/vitrine.html`,
+  `static/css/prototipos/fluxo.css`, `static/css/prototipos/cinema.css`,
+  `static/css/prototipos/vitrine.css`, `static/js/prototipos/fluxo.js`,
+  `static/js/prototipos/vitrine.js`,
+  `.agents/skills/acessibilidade/SKILL.md`,
+  `.agents/skills/review-animations/STANDARDS.md`, `docs/DECISOES.md`,
+  `HANDOFF.md`
+
+---
+
+## ADR-043 - Home principal (`/`) como comparador: Atual + 3 direções (branch de preview, sem merge na main)
+
+- **Data:** 2026-12-16
+- **Autor:** IA (papel Front/Visual) para o time Bloome
+- **Status:** Aceita para a branch `preview-visual-conversao` (teste em servidor Render separado; `main` intocada)
+- **Contexto:** depois da ADR-042 o dono pediu para "subir no principal" mantendo o modo
+  teste (picker embaixo) e acrescentando "Atual" ao lado de Fluxo, Cinema e
+  Vitrine. Esclareceu que não quer merge na `main`: quer commit na branch
+  `preview-visual-conversao` e vai criar outro servidor no Render usando apenas
+  essa branch. A home principal `/` deve ser a página com o picker, abrindo em
+  "Atual" (a home de produção de hoje) e permitindo trocar para as 3 versões.
+- **Decisão:**
+  - `GET /` (`app.py:index`) renderiza `templates/prototipos/harness.html` com
+    `inicial="atual"`; o modo teste original continua em `GET /prototipos`
+    (`prototipos.py:comparar`) com `inicial="fluxo"` (abre em Fluxo como antes).
+  - Nova rota `GET /home-atual` (`app.py:home_atual`) renderiza o
+    `templates/index.html` existente com os dados reais (`catalogos`); é a home
+    de produção atual, intocada, exibida no comparador.
+  - O picker ganhou o item **Atual** em primeiro lugar (Atual, Fluxo, Cinema,
+    Vitrine). "Atual" é mostrado num `<iframe id="proto-atual">` em tela cheia
+    (`position: fixed; inset: 0`), carregado só quando selecionado
+    (`data-src="{{ url_for('home_atual') }}"`), o que isola o CSS/JS de
+    produção do CSS das variantes. O iframe tem `title` e, por ser same-origin,
+    o harness (a) encaminha as teclas do picker quando o foco está dentro dele,
+    (b) reescreve links internos `/` e `/#...` para `/home-atual` (logo, Início,
+    CTA) para a navegação não escapar para o comparador e (c) se o iframe cair
+    no próprio harness, volta para `/home-atual`.
+  - URL: `?v=0` Atual, `?v=1` Fluxo, `?v=2` Cinema, `?v=3` Vitrine — mantém os
+    links `?v=1..3` do modo teste. Sem `?v=`, vale o `data-inicial` do picker:
+    `/` abre em `?v=0` (Atual) e `/prototipos` abre em `?v=1` (Fluxo).
+  - Teclado: `0`–`3` selecionam Atual/Fluxo/Cinema/Vitrine (mantém os atalhos
+    `1`–`3` do modo teste); `←/→` alternam na ordem do picker; `R` remonta a
+    variante atual (em Atual recarrega o iframe).
+  - `GET /produtos` (redirect 301 da ADR-034) passa a apontar para
+    `/home-atual#catalogo-bloome`, já que a home real saiu da raiz nesta branch.
+  - `templates/prototipos/harness.html` e `static/css/prototipos/picker.css`
+    foram ajustados apenas no mínimo do harness (iframe + estado `hidden`); o
+    pill do picker continua com o CSS/markup verbatim da skill `prototype`.
+    `static/js/prototipos/harness.js` foi reescrito para as 4 opções.
+  - **Não tocados:** `templates/index.html`, `templates/produto.html`,
+    `static/css/styles.css`, JS de produção e banco.
+- **Verificação (2026-12-16, Chromium headless via puppeteer-core, 1440×900 e
+  390×844, servidor local reiniciado):**
+  - `/`: labels `Atual, Fluxo, Cinema, Vitrine`, único `aria-current`,
+    highlight em Atual, URL `/?v=0`, iframe visível carregando `/home-atual`
+    com `h1 BLOOME`, 16 cards e 0 imagens quebradas; links dentro do iframe
+    reescritos (`logo`, `Início` e CTA → `/home-atual`; CTA com
+    `#catalogo-bloome`); clicar no CTA rola o iframe (scrollY 636) e mantém a
+    URL em `/home-atual#catalogo-bloome`; clicar Fluxo/Cinema/Vitrine monta as
+    variantes e atualiza a URL `/?v=1|2|3`; voltar para Atual mostra o iframe.
+  - Teclado no `/`: `1` → Fluxo, `2` → Cinema, `3` → Vitrine, `→` cicla para
+    Atual, `0` → Atual; com foco dentro do iframe, `2` troca para Cinema.
+  - `/prototipos`: abre em Fluxo (`?v=1`), clicar Atual abre o iframe
+    (`?v=0`), `?v=0` e `?v=2` funcionam; `/?v=3` abre direto em Vitrine.
+  - Rotas: `/home-atual` 200 (h1 BLOOME), `/sobre` 200, `/produtos` 301 →
+    `/home-atual#catalogo-bloome`; console sem erros e sem HTTP ≥ 400 nas telas
+    do comparador (o 404 de `/favicon.ico` aparece só em páginas de produção
+    sem o `<link rel="icon">` do harness, como já era).
+  - Mobile 390: picker com 4 opções mede 295px (x=48, 24px do rodapé), sem
+    overflow (`scrollWidth == 390`) em Atual, Fluxo e Cinema.
+  - Suítes antigas reexecutadas no `/prototipos`: `test-motion-check`
+    (reduced 0 animações nas 3, sem overflow 1440/390, filtro 4 animações e
+    estado final limpo), `test-a11y` (teclado 1/2/3 = Fluxo/Cinema/Vitrine,
+    foco, reduced), `test-fluxo-vitrine` (pausa/retomada/replay, contadores
+    12/4, foco no slide ativo) — OK, console limpo.
+  - **Não testado:** Render real (o dono vai criar o serviço apontando para a
+    branch), Firefox/Safari reais, leitores de tela, zoom 200%, toque real.
+- **Consequências:** o servidor da branch `preview-visual-conversao` pode ser
+  aberto pela raiz `/` para comparar Atual + 3 versões; `/prototipos` segue como
+  modo teste. A `main` não foi alterada e nenhum merge foi feito. Os testes
+  manuais (Firefox/Safari etc.) e a escolha final continuam pendentes; quando
+  houver promoção definitiva (Fase 6), `/` deve receber a variante escolhida e
+  o comparador/rota `/home-atual` saem (ou ficam se o dono pedir).
+- **Arquivos:** `app.py`, `prototipos.py`, `templates/prototipos/harness.html`,
+  `static/css/prototipos/picker.css`, `static/js/prototipos/harness.js`,
+  `docs/DECISOES.md`, `HANDOFF.md`
 
 ---
 

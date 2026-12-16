@@ -95,6 +95,53 @@ não auditoria de código.
 - [ ] Ajuda contextual em campos complexos (#10)
 - [ ] Linguagem clara, pt-BR, sem jargão técnico (#2)
 
+### 9. Movimento e componentes interativos (aprendizados de `/prototipos`)
+
+- [ ] `prefers-reduced-motion: reduce` mostra o estado final estático: sem
+      auto-avanço, sem scroll suave, sem sticky/altura extra em scroll-driven
+- [ ] Scroll-driven (`view-timeline`) só dentro de
+      `@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { … } }`;
+      a base CSS é o fallback estático acessível
+- [ ] Slides/carrossel: inativos com `aria-hidden="true"` + `inert` (fora da
+      ordem de Tab e dos leitores de tela); o auto-avanço não pode esconder
+      (`inert`) o slide que está com foco
+- [ ] Botões de filtro com `aria-pressed`; itens filtrados com `hidden`;
+      contagem anunciada em `role="status"` + `aria-live="polite"`
+- [ ] Ação que aplica filtro e rola a página leva o foco ao controle
+      correspondente (`focus({ preventScroll: true })` + `scrollIntoView`)
+- [ ] Controle de pausa/retomada com alvo ≥44px, `aria-pressed` e rótulo
+      dinâmico ("Pausar…"/"Retomar…")
+- [ ] Foco visível (`outline` 3px, offset 3px) com contraste ≥3:1 contra o
+      fundo de **cada** seção (clara/escura), não um valor global só
+- [ ] Console sem erros/avisos nem requisições 4xx (ex.: `<link rel="icon">`
+      evita o 404 de `/favicon.ico`)
+- [ ] Progresso de scroll, reveals e parallax usam CSS scroll-driven dentro de
+      `@media (prefers-reduced-motion: no-preference) { @supports
+      (animation-timeline: scroll()|view()) { … } }`; o reveal fica no
+      wrapper/section (`li`), nunca no card clicável (o `fill` anularia o
+      transform de hover) e a base sem animação precisa ficar visível
+- [ ] Animação pontual disparada por JS (ex.: FLIP na troca de filtro ou
+      barra de tempo do rotador com `Element.animate`) respeita
+      `prefers-reduced-motion`, é cancelada no cleanup e ao ativar
+      reduced-motion, e não usa `fill` que prenda o estado final (o card volta a
+      `transform: none` e o hover funciona)
+- [ ] Keyframes de entrada (hero/slide) ficam dentro de `no-preference` e o
+      bloco `reduce` zera `transform`/`transition` — nenhuma animação rodando
+      em reduced-motion
+- [ ] Rotador com barra/indicador de tempo: a barra é decorativa
+      (`aria-hidden="true"`), pausa/retoma junto com o botão (mesmo objeto de
+      animação), some em reduced-motion e o auto-avanço não roda em reduced
+- [ ] Texto revelado por máscara (título por linha) continua no DOM e na ordem
+      de leitura (sem `aria-hidden` no texto), sem cortar descendentes
+      (`ç`, `g`, itálicos) e com estado final visível quando não há animação
+- [ ] Filtro com FLIP: mede posições antes de mudar `hidden`, anima só
+      `transform`, quem entra usa cascata curta e quem sai não deixa "buraco";
+      refiltro no meio cancela as animações antigas sem sobras
+- [ ] Parallax de ponteiro só em `(hover: hover) and (pointer: fine)` e sem
+      reduced-motion, com reset ao sair/cleanup; nunca bloqueia toque/scroll
+- [ ] Composição decorativa animada fica com `aria-hidden="true"` e sem
+      elementos focáveis dentro; o controle de pausa/replay fica fora dela
+
 ## Procedimento
 
 1. Leia `templates/base.html` e a página alvo.

@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <meta name="description" content="Comparador de protótipos da home da Bloome (branch preview-visual-conversao).">
+    <meta name="description" content="Comparador de versões da home da Bloome (branch preview-visual-conversao).">
     <meta name="theme-color" content="#772E3F">
-    <title>Bloome — Protótipos de home</title>
+    <link rel="icon" href="data:,">
+    <title>Bloome — Versões da home</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playball&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Poppins:wght@500;600;700;800&display=swap">
@@ -17,10 +18,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/prototipos/vitrine.css') }}">
 </head>
 
+{% set inicial = inicial|default('fluxo') %}
 <body>
     <div id="stage" class="proto-stage">
-        <noscript>Ative o JavaScript para comparar os protótipos.</noscript>
+        <noscript>Ative o JavaScript para comparar as versões.</noscript>
     </div>
+
+    {# Home atual de produção exibida em iframe (isola CSS/JS e preserva o
+       visual real). O harness só carrega o src quando "Atual" é selecionada. #}
+    <iframe id="proto-atual" class="proto-atual" title="Home atual da Bloome" data-src="{{ url_for('home_atual') }}" hidden></iframe>
 
     {# Cada variante é um documento completo (header, main, footer) guardado
        num <template>; o harness monta uma por vez no palco. #}
@@ -28,11 +34,12 @@
     <template id="tpl-cinema">{% include "prototipos/cinema.html" %}</template>
     <template id="tpl-vitrine">{% include "prototipos/vitrine.html" %}</template>
 
-    <nav class="proto-picker" aria-label="Prototype variants">
+    <nav class="proto-picker" aria-label="Prototype variants" data-inicial="{{ inicial }}">
         <span class="proto-picker-highlight" aria-hidden="true"></span>
-        <button class="proto-picker-item" data-active aria-current="true" type="button">Fluxo</button>
-        <button class="proto-picker-item" type="button">Cinema</button>
-        <button class="proto-picker-item" type="button">Vitrine</button>
+        <button class="proto-picker-item" type="button"{% if inicial == 'atual' %} data-active aria-current="true"{% endif %}>Atual</button>
+        <button class="proto-picker-item" type="button"{% if inicial == 'fluxo' %} data-active aria-current="true"{% endif %}>Fluxo</button>
+        <button class="proto-picker-item" type="button"{% if inicial == 'cinema' %} data-active aria-current="true"{% endif %}>Cinema</button>
+        <button class="proto-picker-item" type="button"{% if inicial == 'vitrine' %} data-active aria-current="true"{% endif %}>Vitrine</button>
         <span class="proto-picker-divider" aria-hidden="true"></span>
         <button class="proto-picker-item proto-picker-replay" type="button" aria-label="Replay animation (R)">↻</button>
     </nav>
