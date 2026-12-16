@@ -7,10 +7,11 @@ Documento de transferência para um Claude Code rodando em **outra máquina**.
 O trabalho está **pronto para a escolha do dono**: as três variantes (**Fluxo**,
 **Cinema** e **Vitrine**) estão implementadas, verificadas e com coreografia de
 movimento própria com sentido de loja (ver ADR-040, ADR-041 e ADR-042 em
-`docs/DECISOES.md`). A home principal `/` desta branch é o comparador com
-**Atual + Fluxo + Cinema + Vitrine** (ADR-043; `/prototipos` continua como modo
-teste). Nada foi promovido para a `main`: a promoção definitiva (Fase 6 da skill
-`prototype`) só acontece depois da escolha do dono.
+`docs/DECISOES.md`), agora na rodada UAU foto-forward com interação de ponteiro
+e scroll mais curto (ADR-044). A home principal `/` desta branch é o comparador
+com **Atual + Fluxo + Cinema + Vitrine** (ADR-043; `/prototipos` continua como
+modo teste). Nada foi promovido para a `main`: a promoção definitiva (Fase 6 da
+skill `prototype`) só acontece depois da escolha do dono.
 
 ---
 
@@ -159,7 +160,8 @@ Arquivos: `templates/prototipos/fluxo.html`, `static/css/prototipos/fluxo.css`,
 
 - **Status:** implementada em `templates/prototipos/cinema.html` (Jinja com
   dados reais), `static/css/prototipos/cinema.css` e
-  `static/js/prototipos/cinema.js` (no-op — o filme é 100% CSS scroll-driven).
+  `static/js/prototipos/cinema.js` (`window.VP.cinema`: parallax de ponteiro na
+  foto, ADR-044; o filme em si é 100% CSS scroll-driven).
   Detalhes/desvios na ADR-040: palco sticky em `top: var(--cn-header-h)` e
   `height: calc(100svh - var(--cn-header-h))` (não cobre/é coberto pelo header
   sticky de 72px/64px); `clip-path` inicial `inset(6% 5% 48% 5% round 26px)`
@@ -337,6 +339,41 @@ ADR-042.
 - **Importante:** a `main` não foi tocada e nada foi mergeado; o commit fica na
   branch `preview-visual-conversao`.
 
+### 3.7 Rodada UAU: hero foto-forward, ponteiro interativo e scroll curto (ADR-044)
+
+- **Feedback que guiou:** gostaram de Fluxo e Vitrine; "muito texto em cima",
+  "foto mais visível sem scrollar"; fotos grandes/pequenas; home atual longa
+  demais ("scroll infinito"); Fluxo apontado como o "melhorzin".
+- **Fluxo:** hero em 2 colunas (`fx-hero__texto` + `fx-hero__midia`), fecha em
+  828px na dobra 1440×900; look 444×646 dominante, 3 peças reais + selo ao
+  lado; título 4vw e subtítulo curto; entradas WAAPI com `fill: 'backwards'`;
+  parallax de ponteiro em camadas (`--fx-px/--fx-py` no `.fx-visual`: look
+  −10/−8px, peças +7/+10/+5px, selo −5/−4px) só em hover fino e
+  no-preference; mobile topo → mídia (316px) → copy, CTA visível na dobra
+  (hero 645px em 390×844); glow radial no hero; seções mais compactas.
+- **Cinema:** filme 280vh → **200vh** (1800px/1688px); foto abre quase em tela
+  cheia (`inset(10px round 24px)` / `8px round 18px`) e expande até `inset(0)`
+  em contain 0–70%; título sobreposto em creme/ouro com gradiente
+  `.cn-photo::after` e CTA creme; ranges reajustados (intro 0–32%, spot
+  48–74%, camadas 48–78%/54–86%, palco recua 78–100%); parallax de ponteiro
+  na foto (`--cn-px/--cn-py` + `translate` ±1,2% em `cinema.js`); paddings
+  reduzidos; docH 6697 → 5744.
+- **Vitrine:** destaque até 480px (480×600; hero termina em y≈854), título
+  4.6vw e subtítulo curto; mobile com `display: contents` na copy e ordem
+  script → título → sub → destaque (320×400 em y 301–701) → CTAs → garantias;
+  entrada do hero anima os filhos; tilt 3D (±2,5°, perspective 1100px) +
+  brilho radial no `::after` (`--vt-hover`) + foto `translate` ±1,8%; wipe,
+  pan, máscara, barra de tempo e FLIP mantidos; paddings reduzidos; docH
+  4635 → 4487.
+- **Verificado (ADR-044):** números e estados computados na ADR-044;
+  reduced-motion com 0 animações nas 3 e estados estáticos (Fluxo
+  `transform: none`, Cinema fallback 1118px com título tinta, Vitrine palco
+  `transform: none`, barra oculta, sem auto-avanço); suítes antigas
+  (`test-motion-check`, `test-a11y`, `test-fluxo-vitrine`, `hover-check`,
+  `footer-check`, `test-cinema-end`, `test-comparador`) OK, sem overflow 390
+  e console limpo. **Não testado:** Firefox/Safari reais, leitores de tela,
+  zoom 200%, toque em aparelho real, hover híbrido, Render real.
+
 ---
 
 ## 4. Arquivos criados/modificados nesta branch
@@ -362,7 +399,9 @@ ADR-042.
   e encaminhamento de teclado do iframe (ADR-043).
 - `static/js/prototipos/fluxo.js` — vitrine do hero em atos (WAAPI, pausa/replay,
   contadores) — ADR-042.
-- `static/js/prototipos/cinema.js` — no-op (o filme é 100% CSS scroll-driven).
+- `static/js/prototipos/cinema.js` — `window.VP.cinema`: parallax de ponteiro na
+  foto do filme (`--cn-px/--cn-py`, ±1,2%) com cleanup (ADR-044); o filme em si
+  continua 100% CSS scroll-driven.
 - `static/js/prototipos/vitrine.js` — destaque rotativo com barra de tempo WAAPI
   + filtros com FLIP + banda Maré + parallax de ponteiro (ADR-042).
 - Camada de movimento (ADR-041, seção 3.4) e coreografia (ADR-042, seção 3.5):
@@ -449,6 +488,14 @@ captura CDP `shot.mjs`/`eval.mjs`, páginas PNG do PDF), `.venv/`,
   só como fallback); filtros `aria-pressed` + `hidden` + `role="status"
   aria-live="polite"` com FLIP cancelável; banda Maré que filtra/rola/foca;
   JS com cleanup de listeners, animações e parallax.
+- **Rodada UAU (ADR-044):** heróis foto-forward (foto dominante na primeira
+  dobra no desktop e no mobile; menos texto no topo), interação de ponteiro em
+  camadas (Fluxo: `--fx-px/--fx-py` em look/peças/selo; Cinema: `--cn-px/--cn-py`
+  com `translate` na foto; Vitrine: tilt 3D + brilho `::after` com
+  `--vt-hover` + `translate` na foto), sempre só em
+  `(hover: hover) and (pointer: fine)` + no-preference, com reset em
+  `pointerleave`/reduced/cleanup. Filme do Cinema encurtado para 200vh e
+  paddings das seções reduzidos nas 3 para diminuir o scroll.
 - **Acessibilidade:** skill `acessibilidade` (`.agents/skills/acessibilidade/`)
   — `lang="pt-BR"` no harness, um `<h1>` por variante, landmarks, foco 3px
   visível com cor ≥3:1 por seção, alvos ≥44px, `aria-live`, contraste AA

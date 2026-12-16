@@ -153,24 +153,31 @@
 
 /* ---------- Hero ---------- */
 .fx-hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas:
-    "topo topo"
-    "copy midia";
-  column-gap: clamp(20px, 3vw, 44px);
-  row-gap: clamp(10px, 1.2vw, 18px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  grid-template-areas: "texto midia";
+  align-items: center;
+  column-gap: clamp(20px, 3vw, 48px);
   min-height: calc(100svh - 72px);
-  padding: clamp(16px, 2.2vw, 30px) clamp(16px, 3vw, 36px) clamp(22px, 2.8vw, 36px);
-  background: var(--fx-bg);
+  padding: clamp(18px, 2.4vw, 34px) clamp(16px, 3vw, 36px);
+  background:
+    radial-gradient(52% 72% at 74% 42%, rgba(219, 210, 135, 0.16) 0%, rgba(219, 210, 135, 0) 70%),
+    var(--fx-bg);
   color: var(--fx-cream);
   overflow: hidden;
 }
-.fx-hero__topo { grid-area: topo; }
+.fx-hero__texto {
+  grid-area: texto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.fx-hero__topo { min-width: 0; }
 .fx-hero__script {
   font-family: "Playball", cursive;
-  font-size: clamp(26px, 2.4vw, 34px);
+  font-size: clamp(24px, 2.1vw, 32px);
   line-height: 1;
   color: var(--fx-gold);
   margin-bottom: 6px;
@@ -178,7 +185,7 @@
 .fx-hero__titulo {
   font-family: "Poppins", sans-serif;
   font-weight: 700;
-  font-size: clamp(2.4rem, 6.7vw, 6.4rem);
+  font-size: clamp(2.2rem, 4vw, 4.1rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -191,8 +198,8 @@
   color: var(--fx-gold);
 }
 
-.fx-hero__copy { grid-area: copy; align-self: end; padding-bottom: 2px; }
-.fx-hero__sub { font-size: 16px; line-height: 1.55; max-width: 34ch; }
+.fx-hero__copy { min-width: 0; padding-top: clamp(12px, 1.4vw, 20px); }
+.fx-hero__sub { font-size: 15.5px; line-height: 1.55; max-width: 36ch; }
 .fx-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
 .fx-btn {
@@ -231,6 +238,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  height: clamp(440px, calc(100svh - 184px), 700px);
   min-width: 0;
   min-height: 0;
 }
@@ -290,7 +299,7 @@
 .fx-visual.fx-carregando [data-fx-ato] { opacity: 0; }
 .fx-vitrine {
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(10px, 1.3vw, 16px);
   height: 100%;
 }
@@ -406,6 +415,7 @@
   border-radius: 26px;
   background: var(--fx-ink);
   box-shadow: 0 18px 44px rgba(30, 13, 19, 0.3);
+  clip-path: inset(0% round 26px);
 }
 .fx-look img {
   width: 100%;
@@ -433,7 +443,7 @@
 @keyframes fx-marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Catálogo ---------- */
-.fx-catalogo { background: var(--fx-cream); color: var(--fx-ink); padding: clamp(56px, 7vw, 96px) 0 clamp(44px, 5vw, 72px); }
+.fx-catalogo { background: var(--fx-cream); color: var(--fx-ink); padding: clamp(42px, 5vw, 68px) 0 clamp(32px, 4vw, 52px); }
 .fx-script {
   font-family: "Playball", cursive;
   font-size: clamp(26px, 2.4vw, 34px);
@@ -495,7 +505,7 @@
   background: var(--fx-mar);
   color: var(--fx-cream);
   margin: 0 clamp(8px, 1.5vw, 20px) clamp(8px, 1.5vw, 20px);
-  padding: clamp(40px, 6vw, 84px) 0;
+  padding: clamp(34px, 4.5vw, 62px) 0;
   border-radius: 32px;
 }
 .fx-mare__top {
@@ -534,7 +544,7 @@
 }
 
 /* ---------- Por que a Bloome ---------- */
-.fx-feitos { background: var(--fx-cream); padding: clamp(56px, 7vw, 100px) 0; }
+.fx-feitos { background: var(--fx-cream); padding: clamp(42px, 5vw, 70px) 0; }
 .fx-feitos__lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: clamp(28px, 4vw, 44px); }
 .fx-feito { padding-top: 18px; border-top: 1.5px solid var(--fx-ink); }
 .fx-feito__num { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--fx-bg); }
@@ -542,7 +552,7 @@
 .fx-feito p { font-size: 15px; color: var(--fx-muted); max-width: 36ch; }
 
 /* ---------- CTA final (creme-ouro) ---------- */
-.fx-cta { background: var(--fx-gold); color: var(--fx-ink); padding: clamp(48px, 6vw, 84px) 0; }
+.fx-cta { background: var(--fx-gold); color: var(--fx-ink); padding: clamp(38px, 4.5vw, 64px) 0; }
 .fx-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .fx-cta__titulo {
   font-family: "Poppins", sans-serif;
@@ -592,20 +602,24 @@
   .fx-nav { display: none; }
   .fx-hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
     grid-template-areas:
       "topo"
       "midia"
       "copy";
+    align-content: start;
+    align-items: stretch;
     min-height: 0;
-    row-gap: 6px;
-    padding-bottom: 26px;
+    row-gap: 10px;
+    padding-top: 16px;
+    padding-bottom: 24px;
   }
-  .fx-hero__titulo { font-size: clamp(2.3rem, 9.8vw, 4.4rem); }
-  .fx-hero__midia { min-height: 0; }
-  .fx-visual { flex: none; height: 360px; min-height: 0; }
-  .fx-hero__copy { padding-top: 14px; }
-  .fx-hero__sub { max-width: 46ch; }
+  .fx-hero__texto { display: contents; }
+  .fx-hero__topo { grid-area: topo; }
+  .fx-hero__copy { grid-area: copy; padding-top: 0; }
+  .fx-hero__titulo { font-size: clamp(2rem, 8.6vw, 3.5rem); }
+  .fx-hero__sub { max-width: 48ch; }
+  .fx-hero__midia { height: auto; }
+  .fx-visual { flex: none; height: clamp(300px, 82vw, 360px); min-height: 0; }
   .fx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fx-mare__top { grid-template-columns: minmax(0, 1fr); }
   .fx-mare__foto { justify-self: start; max-width: 340px; max-height: 420px; }
@@ -654,6 +668,29 @@
   .fx-mare__copy .fx-btn:hover span[aria-hidden="true"] { transform: translateY(3px); }
   .fx-hero__ctas .fx-btn:nth-child(2):hover span[aria-hidden="true"] { transform: translateX(3px); }
   .fx-cta__inner .fx-btn:hover span[aria-hidden="true"] { transform: translateY(-3px); }
+  /* Parallax de ponteiro: cada camada da vitrine anda numa profundidade
+     diferente (o JS grava --fx-px/--fx-py de -1 a 1 no .fx-visual). */
+  .fx-visual { --fx-px: 0; --fx-py: 0; }
+  .fx-look {
+    transform: translate3d(calc(var(--fx-px) * -10px), calc(var(--fx-py) * -8px), 0);
+    transition: transform 280ms var(--fx-ease-out);
+  }
+  .fx-peca:nth-child(1) {
+    transform: translate3d(calc(var(--fx-px) * 7px), calc(var(--fx-py) * 5px), 0);
+    transition: transform 280ms var(--fx-ease-out);
+  }
+  .fx-peca:nth-child(2) {
+    transform: translate3d(calc(var(--fx-px) * 10px), calc(var(--fx-py) * 7px), 0);
+    transition: transform 280ms var(--fx-ease-out);
+  }
+  .fx-peca:nth-child(3) {
+    transform: translate3d(calc(var(--fx-px) * 5px), calc(var(--fx-py) * 4px), 0);
+    transition: transform 280ms var(--fx-ease-out);
+  }
+  .fx-selo {
+    transform: translate3d(calc(var(--fx-px) * -5px), calc(var(--fx-py) * -4px), 0);
+    transition: transform 280ms var(--fx-ease-out);
+  }
 }
 @keyframes fx-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fx-rise {

@@ -59,6 +59,7 @@
 | ADR-041 | 2026-12-16 | Front/Visual | Proposta (camada de movimento nas 3; aguardando escolha do dono) | Complementa a ADR-040: barra de progresso, reveals/parallax scroll-driven, entradas e microinterações nas 3 variantes; nada promovido |
 | ADR-042 | 2026-12-16 | Front/Visual | Proposta (coreografia com sentido nas 3; aguardando escolha do dono) | Substitui o hero de etiquetas da Fluxo por vitrine em atos com peças reais; Cinema com transição de cena, títulos em máscara, cascata e destaque em camadas; Vitrine com wipe/pan, texto em máscara, barra de tempo, filtros com FLIP e parallax de ponteiro; nada promovido |
 | ADR-043 | 2026-12-16 | Front/Visual | Aceita para a branch de preview (sem merge na main) | Home principal `/` vira comparador com picker “Atual · Fluxo · Cinema · Vitrine” (Atual = home de produção em iframe via `/home-atual`); `/prototipos` mantém o modo teste abrindo em Fluxo; URLs `?v=0..3`; commit na `preview-visual-conversao` para servidor Render separado |
+| ADR-044 | 2026-12-16 | Front/Visual | Proposta (rodada UAU na branch de preview; aguardando escolha do dono) | Hero foto-forward e interativo nas 3 (Fluxo em 2 colunas com look dominante; Cinema com foto em tela cheia e título sobreposto + filme 200vh; Vitrine com destaque 480px, foto antes dos CTAs no mobile e tilt/brilho de ponteiro), parallax de ponteiro em camadas, scroll mais curto e seções compactas |
 
 > **Como ler:** as entradas estão em ordem cronológica. As mais recentes ficam
 > no fim. Use o índice acima para navegar.
@@ -1858,6 +1859,122 @@ Depois de escrever a entrada, adicione uma linha no **Índice**.
 - **Arquivos:** `app.py`, `prototipos.py`, `templates/prototipos/harness.html`,
   `static/css/prototipos/picker.css`, `static/js/prototipos/harness.js`,
   `docs/DECISOES.md`, `HANDOFF.md`
+
+---
+
+## ADR-044 - Rodada UAU: hero foto-forward, interação de ponteiro e scroll mais curto (complementa a ADR-042/043)
+
+- **Data:** 2026-12-16
+- **Autor:** IA (papel Front/Visual) para o time Bloome
+- **Status:** Proposta na branch `preview-visual-conversao` (aguardando escolha do dono)
+- **Contexto:** o dono pediu uma rodada "uau" com movimento e interação, fluida e
+  sem scroll excessivo, depois de feedbacks de usuários: gostaram de Fluxo e
+  Vitrine; "ficou muito texto em cima e era bom uma foto mais visível sem
+  scrollar"; fotos grandes/pequenas inconsistentes; a home atual é longa
+  demais ("scroll infinito", "doi o dedo"); o Fluxo foi apontado como o
+  "melhorzin". A rodada ataca isso nas três: foto dominante na primeira dobra
+  (desktop e mobile), menos texto no topo, páginas mais curtas e interação
+  com o ponteiro (profundidade/tilt) além dos atos de entrada.
+- **Decisão:**
+  - **Fluxo (foto grande + parallax em camadas):** hero vira 2 colunas
+    (`.fx-hero__texto` à esquerda; `.fx-hero__midia` à direita) e fecha na
+    primeira dobra (828px em 1440×900). O look passa a dominar (colunas da
+    vitrine 0.8fr/1.2fr; 444×646 em 1440×900) com as 3 peças reais e o selo
+    ao lado; título reduzido para `clamp(2.2rem, 4vw, 4.1rem)` e subtítulo
+    curto. As animações de entrada (look em `clip-path`, peças em cascata,
+    selo e contadores) passam a usar `fill: 'backwards'` em vez de `'both'`,
+    liberando o `transform` final para o CSS. Novo parallax de ponteiro
+    (só `(hover: hover) and (pointer: fine)` e no-preference): o JS grava
+    `--fx-px/--fx-py` no `.fx-visual` e cada camada anda numa profundidade
+    (look −10/−8px, peças +7/+10/+5px, selo −5/−4px) com transição de 280ms;
+    reset no `pointerleave`, reduced-motion e cleanup. No mobile o `topo` fica
+    acima da mídia e o texto abaixo (ordem topo → mídia → copy), com mídia de
+    280–316px: em 390×844 a foto inteira aparece até y≈567 e os CTAs até
+    y≈693, antes do picker. Hero ganhou glow radial discreto e seções tiveram
+    padding reduzido.
+  - **Cinema (foto em tela cheia + filme mais curto):** o filme cai de 280vh
+    para **200vh** (1800px em 1440; 1688px em 390; docH 6697 → 5744 em 1440),
+    tirando o scroll arrastado. O palco agora abre com a foto quase em tela
+    cheia — `clip-path: inset(10px round 24px)` no desktop e
+    `inset(8px round 18px)` no mobile — e expande até `inset(0)` em
+    `contain 0% → 70%`. O título fica **sobreposto à foto** em creme/ouro
+    (script e `em` em `--cn-gold`), com gradiente `.cn-photo::after` para
+    leitura; o CTA do intro vira creme. Ranges reajustados (intro sai em
+    0–32%, destaque entra em 48–74%, camadas 48–78% / 54–86%, palco recua em
+    78–100%). Novo parallax de ponteiro na foto (`--cn-px/--cn-py` +
+    `translate` ±1,2%, separado do `transform` de zoom/scroll) em
+    `static/js/prototipos/cinema.js` (`window.VP.cinema` com cleanup), só em
+    hover fino e no-preference. Paddings das seções reduzidos.
+  - **Vitrine (destaque maior + tilt/brilho + foto antes dos CTAs no mobile):**
+    hero em colunas 0.9fr/1.1fr com destaque até 480px (480×600 em 1440; hero
+    fecha em y≈854 na dobra), título `clamp(2.4rem, 4.6vw, 4.4rem)` e
+    subtítulo curto. No mobile `.vt-hero__copy { display: contents }` e ordem
+    script → título → subtítulo → destaque → CTAs → garantias: em 390×844 o
+    destaque (320×400) fica em y≈301–701, visível sem rolar. A entrada do
+    hero passou a animar os filhos de `.vt-hero__copy` (funciona com
+    `display: contents`). Sobre o paralaxe existente, o palco ganhou tilt 3D
+    (`perspective(1100px)`, ±2,5°) e brilho radial que segue o cursor via
+    `--vt-hover` no `::after` (z-index 5, `pointer-events: none`), com a foto
+    deslocando ±1,8% em `translate`; tudo só em hover fino e no-preference,
+    com reset no `pointerleave`/reduced/cleanup. Wipe, pan, máscara, barra de
+    tempo e FLIP dos filtros foram mantidos. Paddings das seções reduzidos.
+  - Nada em produção foi tocado; comparador `/` e `/prototipos` seguem iguais
+    (ADR-043).
+- **Verificação (2026-12-16, Chromium headless via puppeteer-core, 1440×900 e
+  390×844, cache desligado):**
+  - **Fluxo:** hero 828px (72→900), look 444×646 em y 190–836, 3 peças reais
+    (Cordão Coração R$ 45,00; Colar São Bento R$ 30,00; Chocker Estrela do
+    Mar R$ 30,00) e selo 12/4, contadores finais 12/4, `clip-path` final
+    `inset(0% round 26px)`; mouse em (1100,420) grava `--fx-px: 0.528`,
+    `--fx-py: -0.159` e transforms `look (-5.28, 1.27)`, `peça (+3.70)`,
+    `selo (-2.64)`; ao sair volta a `0`; mobile 390: hero 645px, visual
+    251–567, CTA até 693, sem overflow; docH 4675 (era 4867).
+  - **Cinema:** filmH 1800 (1440) / 1688 (390); abertura com foto 1440×828 em
+    y 72–900, clip `inset(10px round 24px)`, título `rgb(251,248,247)`, `em`
+    `rgb(219,210,135)`, gradiente `::after` ativo; mouse grava `--cn-px:
+    0.250`, `--cn-py: -0.524`, `translate: -0.3% 0.6288%`; scroll 480:
+    clip `inset(3.52px round 8.46px)`, intro opacity 0; scroll 840: clip
+    `inset(0px)`, spot opacity 1, palco `scale 0.9667` e `round 9.33px`;
+    mobile: foto 390×780, título sobreposto; docH 5744 (era 6697).
+  - **Vitrine:** destaque 480×600 em y 124–724, hero 782px (termina em 854),
+    barra do rotador rodando e auto-avanço 0→1; mouse em (0.85, 0.2) grava
+    `--vt-px: 0.7`, `--vt-py: -0.6`, `--vt-hover: 1`, `transform: matrix3d`
+    (tilt), brilho com opacity 1 e gradiente em 79.4% 24.8%, imagem
+    `translate: -1.26% 1.08%`; ao sair `--vt-hover: 0` e brilho 0; mobile:
+    destaque 320×400 em y 301–701 (antes dos CTAs), sem overflow; docH 4487
+    (era 4635).
+  - **Reduced-motion:** 0 animações nas 3; Fluxo look `transform: none`;
+    Cinema fallback estático (1118px, título tinta `rgb(42,17,24)`);
+    Vitrine palco `transform: none`, barra `display: none`, sem auto-avanço
+    após 4,3s.
+  - **Regressão:** `test-motion-check`, `test-a11y`, `test-fluxo-vitrine`,
+    `hover-check`, `footer-check`, `test-cinema-end` e `test-comparador`
+    passaram sem erros de console/HTTP; sem overflow 390 nas 3.
+  - **Não testado (exige humano):** Firefox/Safari reais, leitores de tela,
+    zoom 200%, toque em aparelho real, hover híbrido, Render real.
+- **Alternativas consideradas:**
+  - Manter o hero em uma coluna com texto em cima e foto embaixo: descartado
+    pelo feedback ("muito texto em cima", "foto sem scrollar").
+  - Hero com vídeo/imagem em parallax de mouse no mobile: descartado —
+    interação de ponteiro fica só em hover fino; no toque a peça aparece
+    estática na dobra e o rotador/FLIP continuam.
+  - Filme do Cinema ainda mais curto (150vh): descartado — 200vh mantém os
+    atos (foto expande → título sai → destaque entra → palco recua) sem
+    atropelar; 1800px em 1440 já corta ~30% do scroll do herói.
+  - `fill: 'both'` nas entradas da Fluxo: descartado — prendia o `transform`
+    final e bloquearia o parallax de ponteiro; `backwards` mantém o estado
+    pré-delay e devolve o controle ao CSS.
+- **Consequências:** as três ficam com o hero dominado por foto real já na
+  primeira dobra, interação de profundidade no mouse e menos rolagem;
+  reduced-motion e fallbacks estáticos preservados. Nada promovido; escolha
+  do dono e Fase 6 seguem pendentes.
+- **Arquivos:** `templates/prototipos/fluxo.html`,
+  `templates/prototipos/vitrine.html`, `static/css/prototipos/fluxo.css`,
+  `static/css/prototipos/cinema.css`, `static/css/prototipos/vitrine.css`,
+  `static/js/prototipos/fluxo.js`, `static/js/prototipos/cinema.js`,
+  `static/js/prototipos/vitrine.js`, `docs/DECISOES.md`, `HANDOFF.md`,
+  `.agents/skills/acessibilidade/SKILL.md`,
+  `.agents/skills/review-animations/STANDARDS.md`
 
 ---
 

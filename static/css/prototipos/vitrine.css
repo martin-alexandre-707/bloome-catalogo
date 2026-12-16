@@ -212,7 +212,7 @@
 /* ---------- Hero ---------- */
 .vt-hero {
   position: relative;
-  padding: clamp(36px, 5vw, 68px) 0 clamp(52px, 6vw, 88px);
+  padding: clamp(28px, 4vw, 52px) 0 clamp(44px, 5vw, 72px);
   background:
     radial-gradient(58% 78% at 86% 16%, rgba(119, 46, 63, 0.55) 0%, rgba(119, 46, 63, 0) 64%),
     var(--vt-ink);
@@ -220,8 +220,8 @@
 }
 .vt-hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 3.5vw, 56px);
   align-items: center;
 }
 .vt-hero__copy { min-width: 0; }
@@ -229,7 +229,7 @@
   margin-top: 8px;
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 700;
-  font-size: clamp(2.8rem, 5.2vw, 5rem);
+  font-size: clamp(2.4rem, 4.6vw, 4.4rem);
   line-height: 0.99;
   letter-spacing: -0.025em;
   color: var(--vt-cream);
@@ -237,23 +237,23 @@
 }
 .vt-titulo em { font-style: italic; color: var(--vt-gold); }
 .vt-hero__sub {
-  margin-top: 18px;
-  max-width: 46ch;
-  font-size: 16.5px;
-  line-height: 1.6;
+  margin-top: 14px;
+  max-width: 42ch;
+  font-size: 16px;
+  line-height: 1.58;
   color: var(--vt-cream);
 }
 .vt-hero__ctas {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .vt-garantias {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 22px;
-  margin-top: 30px;
+  margin-top: 24px;
 }
 .vt-garantias li {
   display: inline-flex;
@@ -267,7 +267,7 @@
 /* ---------- Destaque rotativo ---------- */
 .vt-destaque {
   width: 100%;
-  max-width: 400px;
+  max-width: 480px;
   justify-self: end;
   min-width: 0;
 }
@@ -463,7 +463,7 @@
 .vt-catalogo {
   background: var(--vt-cream);
   color: var(--vt-ink);
-  padding: clamp(56px, 7vw, 96px) 0 clamp(52px, 6vw, 84px);
+  padding: clamp(42px, 5vw, 68px) 0 clamp(34px, 4vw, 54px);
   scroll-margin-top: calc(var(--vt-header-h) + 12px);
 }
 .vt-toolbar {
@@ -590,7 +590,7 @@
     radial-gradient(64% 86% at 86% 8%, rgba(105, 137, 211, 0.24) 0%, rgba(105, 137, 211, 0) 62%),
     var(--vt-mar);
   color: var(--vt-cream);
-  padding: clamp(52px, 7vw, 96px) 0;
+  padding: clamp(38px, 4.5vw, 68px) 0;
   scroll-margin-top: var(--vt-header-h);
 }
 .vt-mare__inner {
@@ -641,7 +641,7 @@
 .vt-como {
   background: var(--vt-cream-2);
   color: var(--vt-ink);
-  padding: clamp(56px, 7vw, 96px) 0;
+  padding: clamp(42px, 5vw, 70px) 0;
   scroll-margin-top: calc(var(--vt-header-h) + 12px);
 }
 .vt-passos {
@@ -671,7 +671,7 @@
 .vt-cta {
   background: var(--vt-wine);
   color: var(--vt-cream);
-  padding: clamp(48px, 6vw, 88px) 0;
+  padding: clamp(38px, 4.5vw, 64px) 0;
 }
 .vt-cta__inner {
   display: flex;
@@ -761,19 +761,27 @@
 @media (max-width: 900px) {
   .vp-vitrine { --vt-header-h: 64px; }
   .vt-nav { display: none; }
-  .vt-hero__inner { grid-template-columns: minmax(0, 1fr); }
-  .vt-destaque { justify-self: center; max-width: 420px; }
+  /* No celular a foto sobe para logo depois do título (antes dos CTAs e
+     garantias), para a peça aparecer sem precisar rolar. */
+  .vt-hero__inner { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .vt-hero__copy { display: contents; }
+  .vt-hero__copy > .vt-script { order: 1; }
+  .vt-hero__copy > .vt-titulo { order: 2; margin-top: 0; }
+  .vt-hero__copy > .vt-hero__sub { order: 3; margin-top: 0; }
+  .vt-destaque { order: 4; align-self: center; justify-self: auto; max-width: 340px; width: 100%; margin: 6px auto 2px; }
+  .vt-hero__copy > .vt-hero__ctas { order: 5; margin-top: 2px; }
+  .vt-hero__copy > .vt-garantias { order: 6; margin-top: 4px; }
   .vt-mare__inner { grid-template-columns: minmax(0, 1fr); }
   .vt-mare__foto { justify-self: start; max-width: 320px; max-height: 400px; }
   .vt-passos { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .vt-secao-head { align-items: flex-start; }
 }
 @media (max-width: 720px) {
-  .vt-hero__sub { font-size: 15.5px; margin-top: 14px; }
-  .vt-hero__ctas { margin-top: 22px; }
+  .vt-hero__sub { font-size: 15.5px; margin-top: 0; }
+  .vt-hero__ctas { margin-top: 2px; }
   .vt-hero__ctas .vt-btn { flex: 1 1 auto; }
-  .vt-garantias { margin-top: 24px; gap: 8px 16px; }
-  .vt-destaque { max-width: 380px; }
+  .vt-garantias { margin-top: 4px; gap: 8px 16px; }
+  .vt-destaque { max-width: 320px; }
   .vt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vt-card__info { flex-direction: column; align-items: flex-start; gap: 2px; }
   .vt-card__nome { font-size: 13.5px; }
@@ -840,7 +848,14 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vt-hero__copy { animation: vt-rise 620ms var(--vt-ease-out) both; }
+  /* O texto do hero entra em cascata (funciona no desktop e no mobile, onde
+     .vt-hero__copy vira display:contents para a foto subir de posição). */
+  .vt-hero__copy > * { animation: vt-rise 620ms var(--vt-ease-out) both; }
+  .vt-hero__copy > :nth-child(1) { animation-delay: 40ms; }
+  .vt-hero__copy > :nth-child(2) { animation-delay: 100ms; }
+  .vt-hero__copy > :nth-child(3) { animation-delay: 170ms; }
+  .vt-hero__copy > :nth-child(4) { animation-delay: 240ms; }
+  .vt-hero__copy > :nth-child(5) { animation-delay: 310ms; }
   .vt-destaque { animation: vt-rise 700ms var(--vt-ease-out) 110ms both; }
   /* Troca teatral: o slide que entra abre por um wipe por cima do anterior
      e a foto faz pan/zoom lento durante os 4s em que fica em cena. */
@@ -855,12 +870,35 @@
   .vt-slide[data-ativo] .vt-slide__nome {
     animation: vt-mask-up 620ms var(--vt-ease-out) 130ms both;
   }
-  /* Parallax de ponteiro: só em mouse/trackpad (hover fino) e sem reduced-motion.
-     O JS grava --vt-px/--vt-py (-1 a 1) e a imagem desliza ±1,4%. */
+  /* Parallax + tilt de ponteiro: só em mouse/trackpad (hover fino) e sem
+     reduced-motion. O JS grava --vt-px/--vt-py (-1 a 1) e --vt-hover (0/1) no
+     palco; a imagem desliza ±1,8%, o cartão inclina ±2,5° e o brilho segue o
+     cursor. */
   @media (hover: hover) and (pointer: fine) {
-    .vt-destaque__palco { --vt-px: 0; --vt-py: 0; }
+    .vt-destaque__palco {
+      --vt-px: 0;
+      --vt-py: 0;
+      --vt-hover: 0;
+      transform: perspective(1100px) rotateX(calc(var(--vt-py) * -2.5deg)) rotateY(calc(var(--vt-px) * 2.5deg));
+      transition: transform 280ms var(--vt-ease-out);
+    }
+    .vt-destaque__palco::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: 24px;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at calc(50% + var(--vt-px) * 42%) calc(50% + var(--vt-py) * 42%),
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0) 44%
+      );
+      opacity: var(--vt-hover);
+      transition: opacity 240ms ease;
+    }
     .vt-slide[data-ativo] > img {
-      translate: calc(var(--vt-px) * -1.4%) calc(var(--vt-py) * -1.4%);
+      translate: calc(var(--vt-px) * -1.8%) calc(var(--vt-py) * -1.8%);
       transition: translate 260ms var(--vt-ease-out);
     }
   }

@@ -151,6 +151,7 @@
             if (!palco) return;
             palco.style.setProperty('--vt-px', '0');
             palco.style.setProperty('--vt-py', '0');
+            palco.style.setProperty('--vt-hover', '0');
         }
 
         function onPalcoMove(evento) {
@@ -161,6 +162,7 @@
             const py = Math.max(-1, Math.min(1, ((evento.clientY - rect.top) / rect.height) * 2 - 1));
             palco.style.setProperty('--vt-px', px.toFixed(3));
             palco.style.setProperty('--vt-py', py.toFixed(3));
+            palco.style.setProperty('--vt-hover', '1');
         }
 
         if (palco) {

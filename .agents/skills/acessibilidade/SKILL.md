@@ -141,6 +141,12 @@ não auditoria de código.
       reduced-motion, com reset ao sair/cleanup; nunca bloqueia toque/scroll
 - [ ] Composição decorativa animada fica com `aria-hidden="true"` e sem
       elementos focáveis dentro; o controle de pausa/replay fica fora dela
+- [ ] Tilt/brilho de ponteiro usam `pointer-events: none` (não bloqueiam
+      cliques, texto ou scroll), só existem em hover fino + no-preference e o
+      `translate`/`transform` de parallax não conflita com o `transform` das
+      animações de entrada (na Fluxo as entradas usam `fill: 'backwards'`)
+- [ ] Herói foto-forward: a foto principal aparece na primeira dobra em
+      1440×900 e 390×844 sem rolar, e o texto não cobre a maior parte da tela
 
 ## Procedimento
 

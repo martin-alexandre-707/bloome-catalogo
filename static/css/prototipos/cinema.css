@@ -287,7 +287,7 @@
 }
 
 /* ---------- Catálogo ---------- */
-.cn-catalogo { background: var(--cn-cream-2); padding: clamp(56px, 7vw, 100px) 0 clamp(48px, 6vw, 80px); }
+.cn-catalogo { background: var(--cn-cream-2); padding: clamp(42px, 5vw, 68px) 0 clamp(34px, 4vw, 54px); }
 .cn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
 .cn-grid > li { min-width: 0; }
 .cn-card {
@@ -326,7 +326,7 @@
 .cn-card__preco { font-family: "Lato", sans-serif; font-size: 14px; font-weight: 700; color: var(--cn-wine); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- Cápsula Maré ---------- */
-.cn-mare { background: var(--cn-mar); color: var(--cn-cream); padding: clamp(52px, 7vw, 100px) 0; }
+.cn-mare { background: var(--cn-mar); color: var(--cn-cream); padding: clamp(38px, 4.5vw, 68px) 0; }
 .cn-mare__top {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -373,7 +373,7 @@
 }
 
 /* ---------- Três passos ---------- */
-.cn-passos { background: var(--cn-ink-deep); color: var(--cn-cream); padding: clamp(56px, 7vw, 100px) 0; }
+.cn-passos { background: var(--cn-ink-deep); color: var(--cn-cream); padding: clamp(42px, 5vw, 70px) 0; }
 .cn-passos__lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 3vw, 44px); }
 .cn-passo { padding-top: 20px; border-top: 1px solid rgba(232, 222, 220, 0.22); }
 .cn-passo__num { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; font-size: 22px; color: var(--cn-gold); }
@@ -390,7 +390,7 @@
 .cn-pingentes img { width: 54px; height: 54px; object-fit: cover; border-radius: 12px; background: #E7DEDB; display: block; }
 
 /* ---------- CTA final ---------- */
-.cn-cta { background: var(--cn-wine); color: var(--cn-cream); padding: clamp(48px, 6vw, 88px) 0; }
+.cn-cta { background: var(--cn-wine); color: var(--cn-cream); padding: clamp(38px, 4.5vw, 64px) 0; }
 .cn-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .cn-cta__script { font-family: "Playball", cursive; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; color: var(--cn-gold); margin-bottom: 6px; }
 .cn-cta__titulo {
@@ -600,13 +600,13 @@
 
 /* ---------- Scroll-driven "filme" (só com suporte e sem reduced-motion) ----------
    Fora daqui vale o layout base estático acima. Com suporte: o filme tem
-   280vh, o palco gruda abaixo do header e a timeline de visualização
+   200vh, o palco gruda abaixo do header e a timeline de visualização
    `--cn-film` dirige clip-path da foto, zoom da imagem, saída do título e
    entrada do card de destaque. Só transform/opacity/clip-path são animados. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .cn-film {
-      height: 280vh;
+      height: 200vh;
       padding: 0;
       view-timeline-name: --cn-film;
       view-timeline-axis: block;
@@ -636,28 +636,55 @@
       inset: 0;
       aspect-ratio: auto;
       border-radius: 0;
-      clip-path: inset(6% 5% 48% 5% round 26px);
+      clip-path: inset(10px 10px 10px 10px round 24px);
       animation: cn-reveal linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 0% contain 78%;
+      animation-range: contain 0% contain 70%;
+    }
+    /* Gradiente de leitura atrás do título sobreposto à foto. */
+    .cn-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(30, 13, 19, 0.86) 0%,
+        rgba(30, 13, 19, 0.48) 30%,
+        rgba(30, 13, 19, 0) 58%
+      );
     }
     .cn-photo img {
       transform: scale(1.12);
       animation: cn-zoom linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 0% contain 78%;
+      animation-range: contain 0% contain 70%;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cn-film { --cn-px: 0; --cn-py: 0; }
+      .cn-photo img {
+        translate: calc(var(--cn-px) * -1.2%) calc(var(--cn-py) * -1.2%);
+        transition: translate 280ms var(--cn-ease-out);
+      }
     }
     .cn-intro {
       position: absolute;
       left: clamp(18px, 5vw, 72px);
       bottom: clamp(26px, 6vh, 72px);
       z-index: 2;
-      max-width: min(620px, calc(100% - 36px));
+      max-width: min(640px, calc(100% - 36px));
       animation: cn-intro-out linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 0% contain 38%;
+      animation-range: contain 0% contain 32%;
     }
-    .cn-intro .cn-titulo { font-size: clamp(2.1rem, 4vw, 4rem); }
+    .cn-intro .cn-script { color: var(--cn-gold); }
+    .cn-intro .cn-titulo {
+      font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+      color: #FBF8F7;
+    }
+    .cn-intro .cn-titulo em { color: var(--cn-gold); }
+    .cn-intro__sub { color: rgba(251, 248, 247, 0.92); }
+    .cn-intro .cn-btn--ink { background: var(--cn-cream); color: var(--cn-ink); }
     .cn-spot {
       position: absolute;
       right: clamp(18px, 4vw, 56px);
@@ -671,24 +698,24 @@
       transform: translateY(16px);
       animation: cn-spot-in linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 55% contain 82%;
+      animation-range: contain 48% contain 74%;
     }
     /* Destaque em camadas: a foto assenta na frente enquanto o texto desliza. */
     .cn-spot__foto {
       animation: cn-layer linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 55% contain 86%;
+      animation-range: contain 48% contain 78%;
     }
     .cn-spot__txt {
       animation: cn-layer-txt linear both;
       animation-timeline: --cn-film;
-      animation-range: contain 62% contain 94%;
+      animation-range: contain 54% contain 86%;
     }
     @media (max-width: 720px) {
-      .cn-photo { animation-name: cn-reveal-m; clip-path: inset(5% 5% 36% 5% round 20px); }
+      .cn-photo { animation-name: cn-reveal-m; clip-path: inset(8px 8px 8px 8px round 18px); }
       .cn-intro { bottom: 16px; left: 18px; }
       .cn-intro .cn-script { font-size: 22px; }
-      .cn-intro .cn-titulo { font-size: 1.95rem; margin-top: 4px; }
+      .cn-intro .cn-titulo { font-size: 2rem; margin-top: 4px; }
       .cn-intro__sub { font-size: 13.5px; line-height: 1.45; margin-top: 8px; }
       .cn-intro__cta { margin-top: 12px; min-height: 44px; }
       .cn-photo img { object-position: 34% 30%; }
@@ -699,11 +726,11 @@
 }
 
 @keyframes cn-reveal {
-  from { clip-path: inset(6% 5% 48% 5% round 26px); }
+  from { clip-path: inset(10px 10px 10px 10px round 24px); }
   to { clip-path: inset(0 0 0 0 round 0px); }
 }
 @keyframes cn-reveal-m {
-  from { clip-path: inset(5% 5% 36% 5% round 20px); }
+  from { clip-path: inset(8px 8px 8px 8px round 18px); }
   to { clip-path: inset(0 0 0 0 round 0px); }
 }
 @keyframes cn-zoom {

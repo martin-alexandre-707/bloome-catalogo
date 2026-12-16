@@ -261,3 +261,16 @@ não no lugar delas.
     oculta, sem auto-avanço/wipe/pan, filtro e dot sem animação; sem overflow
     1440/390; console limpo. Não cobre Firefox/Safari reais, leitores de tela,
     zoom 200%, toque real nem daltonismo.
+- **Rodada UAU / foto-forward (ADR-044):** heróis com foto dominante na
+  primeira dobra (Fluxo em 2 colunas com look 444×646; Cinema com foto quase em
+  tela cheia + título sobreposto com gradiente `.cn-photo::after`; Vitrine com
+  destaque 480px e, no mobile, foto antes dos CTAs via `display: contents`),
+  filme do Cinema de 280vh → 200vh e paddings das seções reduzidos. Interação
+  de ponteiro em camadas só em `(hover: hover) and (pointer: fine)` +
+  no-preference: Fluxo (`--fx-px/--fx-py`, look −10/−8px, peças +7/+10/+5px,
+  selo −5/−4px, entradas com `fill: 'backwards'` para liberar o `transform`),
+  Cinema (`--cn-px/--cn-py` + `translate` ±1,2% na foto), Vitrine (tilt 3D
+  ±2,5° em `perspective(1100px)`, brilho radial no `::after` com
+  `--vt-hover` e `pointer-events: none`, foto `translate` ±1,8%). Reset no
+  `pointerleave`/reduced/cleanup; reduced-motion com 0 animações e estados
+  estáticos; suítes antigas + `test-comparador` OK em 1440/390.

@@ -27,7 +27,9 @@
         const selo = visual.querySelector('[data-fx-ato="selo"]');
         const counts = [...visual.querySelectorAll('[data-fx-count]')];
         const playBtn = root.querySelector('[data-fx-play]');
+        const hero = root.querySelector('.fx-hero');
         const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const hoverQ = window.matchMedia('(hover: hover) and (pointer: fine)');
 
         const DUR = 2000;
         const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -138,7 +140,7 @@
                         transform: 'scale(1)',
                         clipPath: 'inset(0% 0% 0% 0% round 26px)',
                     },
-                ], { duration: DUR, fill: 'both' }));
+                ], { duration: DUR, fill: 'backwards' }));
             }
 
             pecas.forEach((peca, i) => {
@@ -146,14 +148,14 @@
                 anims.push(peca.animate([
                     { opacity: 0, transform: `translateY(26px) rotate(${giro}deg) scale(0.95)` },
                     { opacity: 1, transform: 'translateY(0px) rotate(0deg) scale(1)' },
-                ], { duration: 640, delay: 230 + i * 120, easing: EASE_OUT, fill: 'both' }));
+                ], { duration: 640, delay: 230 + i * 120, easing: EASE_OUT, fill: 'backwards' }));
             });
 
             if (selo) {
                 anims.push(selo.animate([
                     { opacity: 0, transform: 'translateY(14px) scale(0.92)' },
                     { opacity: 1, transform: 'translateY(0px) scale(1)' },
-                ], { duration: 560, delay: 560, easing: EASE_OUT, fill: 'both' }));
+                ], { duration: 560, delay: 560, easing: EASE_OUT, fill: 'backwards' }));
             }
 
             updatePlayState();
@@ -188,8 +190,34 @@
 
         function onReduceChange() {
             if (destroyed) return;
-            if (reduceQ.matches) applyStatic();
-            else replay();
+            if (reduceQ.matches) {
+                resetParallax();
+                applyStatic();
+            } else {
+                replay();
+            }
+        }
+
+        /* ---------- Parallax de ponteiro (profundidade entre as camadas) ---------- */
+        function resetParallax() {
+            if (!visual) return;
+            visual.style.setProperty('--fx-px', '0');
+            visual.style.setProperty('--fx-py', '0');
+        }
+
+        function onHeroMove(evento) {
+            if (!hero || destroyed || reduceQ.matches || !hoverQ.matches) return;
+            const rect = hero.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = Math.max(-1, Math.min(1, ((evento.clientX - rect.left) / rect.width) * 2 - 1));
+            const py = Math.max(-1, Math.min(1, ((evento.clientY - rect.top) / rect.height) * 2 - 1));
+            visual.style.setProperty('--fx-px', px.toFixed(3));
+            visual.style.setProperty('--fx-py', py.toFixed(3));
+        }
+
+        if (hero) {
+            hero.addEventListener('pointermove', onHeroMove);
+            hero.addEventListener('pointerleave', resetParallax);
         }
 
         function start() {
@@ -206,6 +234,11 @@
             destroyed = true;
             stopRaf();
             cancelAnims();
+            if (hero) {
+                hero.removeEventListener('pointermove', onHeroMove);
+                hero.removeEventListener('pointerleave', resetParallax);
+            }
+            resetParallax();
             if (reduceQ.removeEventListener) reduceQ.removeEventListener('change', onReduceChange);
             playBtn?.removeEventListener('click', onPlayClick);
         };
