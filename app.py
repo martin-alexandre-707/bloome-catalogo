@@ -9,6 +9,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, sessi
 from psycopg.rows import dict_row
 import dados
 import db
+from prototipos import prototipos_bp
 
 
 load_dotenv()
@@ -28,6 +29,7 @@ app.config.update(
 )
 
 db.init_app(app)
+app.register_blueprint(prototipos_bp)
 
 
 def _subtotal_formatado(itens):

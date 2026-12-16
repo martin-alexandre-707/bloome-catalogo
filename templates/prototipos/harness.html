@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Comparador de protótipos da home da Bloome (branch preview-visual-conversao).">
+    <meta name="theme-color" content="#772E3F">
+    <title>Bloome — Protótipos de home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playball&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Poppins:wght@500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prototipos/picker.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prototipos/fluxo.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prototipos/cinema.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prototipos/vitrine.css') }}">
+</head>
+
+<body>
+    <div id="stage" class="proto-stage">
+        <noscript>Ative o JavaScript para comparar os protótipos.</noscript>
+    </div>
+
+    {# Cada variante é um documento completo (header, main, footer) guardado
+       num <template>; o harness monta uma por vez no palco. #}
+    <template id="tpl-fluxo">{% include "prototipos/fluxo.html" %}</template>
+    <template id="tpl-cinema">{% include "prototipos/cinema.html" %}</template>
+    <template id="tpl-vitrine">{% include "prototipos/vitrine.html" %}</template>
+
+    <nav class="proto-picker" aria-label="Prototype variants">
+        <span class="proto-picker-highlight" aria-hidden="true"></span>
+        <button class="proto-picker-item" data-active aria-current="true" type="button">Fluxo</button>
+        <button class="proto-picker-item" type="button">Cinema</button>
+        <button class="proto-picker-item" type="button">Vitrine</button>
+        <span class="proto-picker-divider" aria-hidden="true"></span>
+        <button class="proto-picker-item proto-picker-replay" type="button" aria-label="Replay animation (R)">↻</button>
+    </nav>
+
+    <script src="{{ url_for('static', filename='js/prototipos/fluxo.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/prototipos/cinema.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/prototipos/vitrine.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/prototipos/harness.js') }}" defer></script>
+</body>
+
+</html>

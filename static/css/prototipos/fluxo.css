@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Variante FLUXO — pop gráfico e movimento.
+   Design system derivado do Catálogo BLOOME (PDF da dona):
+     vinho #772E3F, creme #E8DEDC, malva #B98E98, azul-maré #6989D3,
+     azul-noite #243156, creme-ouro #DBD287, dourado #E6A82E.
+   Fontes da marca: Playfair Display (serifa do wordmark), Playball (script),
+   Poppins (sans geométrica dos títulos) e Lato (texto).
+   Tudo escopado em `.vp-fluxo` para não vazar para as outras variantes.
+   ========================================================================== */
+
+.vp-fluxo {
+  --fx-bg: #772E3F;          /* vinho da marca — campo do hero */
+  --fx-bg-deep: #5A1E2D;
+  --fx-ink: #2A1118;         /* tinta (texto sobre claro) */
+  --fx-ink-deep: #1E0D13;
+  --fx-cream: #E8DEDC;       /* creme do catálogo */
+  --fx-cream-2: #F4EEEC;
+  --fx-white: #FBF8F7;
+  --fx-rose: #CB9398;
+  --fx-mauve: #B98E98;
+  --fx-gold: #DBD287;        /* creme-ouro (Cápsula Maré) */
+  --fx-gold-deep: #E6A82E;
+  --fx-blue: #6989D3;        /* azul-maré */
+  --fx-mar: #243156;         /* azul-noite da Cápsula */
+  --fx-mar-2: #1B2647;
+  --fx-muted: #6B4E56;       /* texto secundário sobre creme (≥ 5,5:1) */
+  --fx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  background: var(--fx-cream);
+  color: var(--fx-ink);
+  font-family: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.vp-fluxo *,
+.vp-fluxo *::before,
+.vp-fluxo *::after { box-sizing: border-box; }
+.vp-fluxo :where(h1, h2, h3, p, ul, ol, li, figure) { margin: 0; padding: 0; }
+.vp-fluxo :where(ul, ol) { list-style: none; }
+.vp-fluxo img { display: block; max-width: 100%; height: auto; }
+.vp-fluxo :where(a) { color: inherit; }
+.vp-fluxo :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* Foco visível: creme sobre vinho/escuro; tinta sobre creme/dourado. */
+.vp-fluxo :focus-visible { outline: 3px solid var(--fx-cream); outline-offset: 3px; border-radius: 6px; }
+.vp-fluxo .fx-catalogo :focus-visible,
+.vp-fluxo .fx-feitos :focus-visible,
+.vp-fluxo .fx-cta :focus-visible { outline-color: var(--fx-ink); }
+
+.fx-skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 50;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--fx-cream);
+  color: var(--fx-ink);
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: top 160ms var(--fx-ease-out);
+}
+.fx-skip:focus { top: 12px; }
+
+.fx-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 36px);
+}
+
+/* Ornamento da marca: estrela de quatro pontas */
+.fx-spark { width: 1em; height: 1em; flex: none; display: inline-block; vertical-align: -0.08em; }
+
+/* ---------- Header ---------- */
+.fx-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 72px;
+  padding: 0 clamp(16px, 3vw, 36px);
+  background: var(--fx-bg);
+  color: var(--fx-cream);
+  border-bottom: 1px solid rgba(232, 222, 220, 0.2);
+}
+.fx-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--fx-cream);
+  text-decoration: none;
+}
+.fx-logo__script { font-family: "Playball", "Playfair Display", cursive; font-size: 28px; line-height: 1; letter-spacing: 0; }
+.fx-logo .fx-spark { font-size: 20px; color: var(--fx-gold); }
+.fx-nav { display: flex; gap: clamp(6px, 1.6vw, 22px); }
+.fx-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--fx-cream);
+  transition: color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-nav a:hover { color: var(--fx-gold); }
+}
+.fx-header__acoes { display: flex; align-items: center; gap: clamp(4px, 1vw, 14px); }
+.fx-header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--fx-cream);
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-header__link:hover { color: var(--fx-gold); }
+}
+.fx-header__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fx-gold);
+  color: var(--fx-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Hero ---------- */
+.fx-hero {
+  display: grid;
+  grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "topo topo"
+    "copy midia";
+  column-gap: clamp(20px, 3vw, 44px);
+  row-gap: clamp(10px, 1.2vw, 18px);
+  min-height: calc(100svh - 72px);
+  padding: clamp(16px, 2.2vw, 30px) clamp(16px, 3vw, 36px) clamp(22px, 2.8vw, 36px);
+  background: var(--fx-bg);
+  color: var(--fx-cream);
+  overflow: hidden;
+}
+.fx-hero__topo { grid-area: topo; }
+.fx-hero__script {
+  font-family: "Playball", cursive;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1;
+  color: var(--fx-gold);
+  margin-bottom: 6px;
+}
+.fx-hero__titulo {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 6.7vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.fx-hero__titulo em {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fx-gold);
+}
+
+.fx-hero__copy { grid-area: copy; align-self: end; padding-bottom: 2px; }
+.fx-hero__sub { font-size: 16px; line-height: 1.55; max-width: 34ch; }
+.fx-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.fx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--fx-ease-out), background-color 160ms ease, color 160ms ease;
+}
+.fx-btn:active { transform: scale(0.97); }
+.fx-btn--cream { background: var(--fx-cream); color: var(--fx-bg); }
+.fx-btn--outline { color: var(--fx-cream); box-shadow: inset 0 0 0 1.5px rgba(232, 222, 220, 0.62); }
+.fx-btn--gold { background: var(--fx-gold); color: var(--fx-ink); }
+.fx-btn--ink { background: var(--fx-ink); color: var(--fx-cream); }
+.fx-btn--grande { min-height: 56px; padding: 0 30px; font-size: 15px; }
+@media (hover: hover) and (pointer: fine) {
+  .fx-btn--cream:hover { background: #fff; }
+  .fx-btn--outline:hover { background: rgba(232, 222, 220, 0.14); }
+  .fx-btn--gold:hover { background: #EBE0A0; }
+  .fx-btn--ink:hover { background: var(--fx-ink-deep); }
+}
+
+/* Palco da animação das etiquetas */
+.fx-hero__midia {
+  grid-area: midia;
+  position: relative;
+  min-height: 340px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.fx-visual {
+  --fx-tag-w: 68px;
+  --fx-tag-h: 46px;
+  --fx-gap: 6px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  overflow: hidden;
+}
+.fx-racks {
+  position: absolute;
+  right: 0;
+  bottom: 70px;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2vw, 28px);
+}
+.fx-rack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: 0; }
+.fx-rack__grid { display: grid; gap: var(--fx-gap); }
+.fx-rack--bloome .fx-rack__grid { grid-template-columns: repeat(4, var(--fx-tag-w)); }
+.fx-rack--mare .fx-rack__grid { grid-template-columns: repeat(2, var(--fx-tag-w)); }
+.fx-slot, .fx-tag { width: var(--fx-tag-w); height: var(--fx-tag-h); }
+.fx-rack__num {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--fx-cream);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.fx-rack__label { font-family: "Lato", sans-serif; font-size: 12px; font-weight: 700; color: var(--fx-cream); line-height: 1.2; opacity: 0.92; }
+
+.fx-tags { position: absolute; inset: 0; }
+.fx-visual:not(.fx-on) .fx-tags { opacity: 0; }
+.fx-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 8px;
+  transform-origin: 50% 50%;
+  user-select: none;
+}
+.fx-tag--bloome { background: var(--fx-ink); color: var(--fx-cream); box-shadow: 0 2px 0 rgba(30, 13, 19, 0.28); }
+.fx-tag--mare { background: var(--fx-gold); color: var(--fx-ink); box-shadow: 0 2px 0 rgba(30, 13, 19, 0.24); }
+.fx-tag__ico { width: 15px; height: 15px; flex: none; }
+.fx-tag__preco { font-family: "Poppins", sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; line-height: 1; }
+
+.fx-banner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 480px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--fx-ink);
+  color: var(--fx-cream);
+  opacity: 0; /* entra por WAAPI no fim da organização */
+}
+.fx-banner__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--fx-gold);
+  color: var(--fx-ink);
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+}
+.fx-banner__txt { display: flex; flex-direction: column; gap: 1px; line-height: 1.3; min-width: 0; }
+.fx-banner__txt strong { font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+.fx-banner__txt small { font-size: 11.5px; color: var(--fx-mauve); }
+
+.fx-play {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fx-ink);
+  color: var(--fx-cream);
+  transition: transform 160ms var(--fx-ease-out), background-color 160ms ease;
+}
+.fx-play svg { width: 19px; height: 19px; }
+.fx-play:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) {
+  .fx-play:hover { background: var(--fx-ink-deep); }
+}
+.fx-play .fx-play__tocar, .fx-play .fx-play__voltar { display: none; }
+.fx-play[data-estado="pausado"] .fx-play__pausa { display: none; }
+.fx-play[data-estado="pausado"] .fx-play__tocar { display: block; }
+.fx-play[data-estado="fim"] .fx-play__pausa { display: none; }
+.fx-play[data-estado="fim"] .fx-play__voltar { display: block; }
+
+/* ---------- Marquee ---------- */
+.fx-marquee { background: var(--fx-ink-deep); color: var(--fx-cream); overflow: hidden; padding: 14px 0; }
+.fx-marquee__track { display: flex; width: max-content; animation: fx-marquee 36s linear infinite; }
+.fx-marquee[data-paused="true"] .fx-marquee__track { animation-play-state: paused; }
+.fx-marquee__grupo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-right: 24px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: clamp(15px, 1.6vw, 20px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fx-marquee__spark { color: var(--fx-gold); font-size: 0.8em; }
+@keyframes fx-marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Catálogo ---------- */
+.fx-catalogo { background: var(--fx-cream); color: var(--fx-ink); padding: clamp(56px, 7vw, 96px) 0 clamp(44px, 5vw, 72px); }
+.fx-script {
+  font-family: "Playball", cursive;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1;
+  color: var(--fx-bg);
+  margin-bottom: 4px;
+}
+.fx-h2 {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.2vw, 3.7rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.fx-cat-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
+.fx-cat-head__txt { max-width: 34ch; font-size: 15px; color: var(--fx-muted); }
+.fx-colecao__head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.fx-colecao__titulo { font-family: "Poppins", sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.fx-colecao__sub { font-size: 14px; color: var(--fx-muted); }
+
+.fx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
+.fx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 14px;
+  background: var(--fx-white);
+  color: var(--fx-ink);
+  border-radius: 18px;
+  text-decoration: none;
+  transition: transform 200ms var(--fx-ease-out), box-shadow 200ms var(--fx-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-card:hover { transform: translateY(-4px); box-shadow: 5px 5px 0 var(--fx-bg); }
+  .fx-card:hover .fx-card__foto img { transform: scale(1.045); }
+}
+.fx-card:active { transform: translateY(-2px) scale(0.985); }
+.fx-card__foto { position: relative; display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--fx-cream); }
+.fx-card__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 240ms var(--fx-ease-out); }
+.fx-card__tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--fx-ink);
+  color: var(--fx-cream);
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.fx-card__info { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 6px; }
+.fx-card__nome { font-family: "Poppins", sans-serif; font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
+.fx-card__preco { font-family: "Lato", sans-serif; font-size: 14px; font-weight: 700; color: var(--fx-bg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Cápsula Maré (azul-noite + azul-maré + creme-ouro) ---------- */
+.fx-mare {
+  background: var(--fx-mar);
+  color: var(--fx-cream);
+  margin: 0 clamp(8px, 1.5vw, 20px) clamp(8px, 1.5vw, 20px);
+  padding: clamp(40px, 6vw, 84px) 0;
+  border-radius: 32px;
+}
+.fx-mare__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+.fx-mare__kicker {
+  font-family: "Lato", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fx-gold);
+  margin-bottom: 8px;
+}
+.fx-mare__titulo {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--fx-gold);
+}
+.fx-mare__script { font-family: "Playball", cursive; font-weight: 400; color: var(--fx-blue); font-size: 0.92em; }
+.fx-mare__txt { color: var(--fx-cream); font-size: 16px; max-width: 40ch; margin: 14px 0 22px; }
+.fx-mare__foto { justify-self: end; width: 100%; max-width: 400px; aspect-ratio: 4 / 5; max-height: 480px; border-radius: 22px; overflow: hidden; background: var(--fx-mar-2); }
+.fx-mare__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.fx-card--mare { background: var(--fx-mar-2); color: var(--fx-cream); }
+.fx-card--mare .fx-card__preco { color: var(--fx-gold); }
+.fx-card--mare .fx-card__foto { background: #141D38; }
+@media (hover: hover) and (pointer: fine) {
+  .fx-card--mare:hover { box-shadow: 5px 5px 0 var(--fx-blue); }
+}
+
+/* ---------- Por que a Bloome ---------- */
+.fx-feitos { background: var(--fx-cream); padding: clamp(56px, 7vw, 100px) 0; }
+.fx-feitos__lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: clamp(28px, 4vw, 44px); }
+.fx-feito { padding-top: 18px; border-top: 1.5px solid var(--fx-ink); }
+.fx-feito__num { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--fx-bg); }
+.fx-feito h3 { font-family: "Poppins", sans-serif; font-size: clamp(19px, 1.8vw, 24px); font-weight: 600; letter-spacing: -0.03em; margin: 10px 0 8px; }
+.fx-feito p { font-size: 15px; color: var(--fx-muted); max-width: 36ch; }
+
+/* ---------- CTA final (creme-ouro) ---------- */
+.fx-cta { background: var(--fx-gold); color: var(--fx-ink); padding: clamp(48px, 6vw, 84px) 0; }
+.fx-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.fx-cta__titulo {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5.6vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+/* ---------- Footer ---------- */
+.fx-footer { background: var(--fx-ink-deep); color: var(--fx-cream); padding: clamp(40px, 5vw, 64px) 0 24px; overflow: hidden; }
+.fx-footer__top { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.fx-footer__tag { font-size: 15px; max-width: 30ch; color: var(--fx-cream); }
+.fx-footer__social { margin-top: 12px; font-size: 14px; }
+.fx-footer__social a { color: var(--fx-gold); text-decoration: underline; text-underline-offset: 3px; }
+.fx-footer__time { display: flex; gap: clamp(18px, 3vw, 40px); flex-wrap: wrap; }
+.fx-footer__time li { display: flex; flex-direction: column; font-size: 13px; color: var(--fx-cream); }
+.fx-footer__time strong { font-family: "Poppins", sans-serif; color: var(--fx-cream); font-weight: 500; font-size: 13px; }
+.fx-footer__time a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--fx-mauve);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.fx-footer__marca {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.04em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 800;
+  font-size: clamp(3.6rem, 15vw, 13rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  margin-top: clamp(24px, 4vw, 48px);
+  color: var(--fx-cream);
+  white-space: nowrap;
+}
+.fx-footer__marca .fx-spark { font-size: 0.34em; color: var(--fx-gold); margin-top: 0.12em; }
+.fx-footer__copy { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(232, 222, 220, 0.16); font-size: 12.5px; color: var(--fx-mauve); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .fx-visual { --fx-tag-w: 58px; --fx-tag-h: 42px; --fx-gap: 5px; }
+}
+@media (max-width: 900px) {
+  .fx-nav { display: none; }
+  .fx-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "topo"
+      "midia"
+      "copy";
+    min-height: 0;
+    row-gap: 6px;
+    padding-bottom: 26px;
+  }
+  .fx-hero__titulo { font-size: clamp(2.3rem, 9.8vw, 4.4rem); }
+  .fx-hero__midia { min-height: 300px; align-items: stretch; }
+  .fx-visual { min-height: 300px; }
+  .fx-racks { bottom: 66px; }
+  .fx-hero__copy { padding-top: 14px; }
+  .fx-hero__sub { max-width: 46ch; }
+  .fx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fx-mare__top { grid-template-columns: minmax(0, 1fr); }
+  .fx-mare__foto { justify-self: start; max-width: 340px; max-height: 420px; }
+  .fx-feitos__lista { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 640px) {
+  .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-card__nome { font-size: 13.5px; }
+  .fx-card__preco { font-size: 12.5px; }
+  .fx-card__info { flex-direction: column; gap: 2px; align-items: flex-start; }
+  .fx-mare__foto { max-width: 100%; aspect-ratio: 4 / 3; max-height: none; }
+  .fx-mare__foto img { object-position: 50% 24%; }
+}
+@media (max-width: 560px) {
+  .fx-visual { --fx-tag-w: 46px; --fx-tag-h: 34px; --fx-gap: 4px; }
+  .fx-tag { gap: 3px; padding: 0 4px; border-radius: 6px; }
+  .fx-tag__ico { width: 12px; height: 12px; }
+  .fx-tag__preco { font-size: 8px; }
+  .fx-rack__label { font-size: 10.5px; }
+  .fx-rack__num { font-size: 22px; }
+  .fx-banner { padding: 8px 10px; gap: 10px; }
+  .fx-banner__txt strong { font-size: 12px; }
+  .fx-banner__txt small { font-size: 10.5px; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-marquee__track { animation: none; }
+  .fx-play { display: none; }
+  .fx-btn, .fx-card, .fx-card__foto img, .fx-skip { transition: none; }
+}

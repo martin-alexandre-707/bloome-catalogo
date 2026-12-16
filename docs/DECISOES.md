@@ -54,6 +54,7 @@
 | ADR-033 | 2026-11-27 | Estrutura | Aceita | Modal de produto aposentado; o card leva à página `/produtos/<slug>` (substitui ADR-025) |
 | ADR-034 | 2026-11-27 | Estrutura | Aceita | Catálogo completo só na home; `/produtos` vira 301 para `/#catalogo-bloome` (substitui ADR-031) |
 | ADR-035 | 2026-12-15 | Infra | Aceita | Produção free: Render `bloome-catalogo` + Supabase com keep-alive externo; Neon descartado por ora |
+| ADR-039 | 2026-12-16 | Front/Visual | Em progresso (protótipos) | 3 direções interativas de home em `preview-visual-conversao`, atrás do picker em `/prototipos`; design system derivado do PDF (WIP: Fluxo pronta; Cinema e Vitrine pendentes) |
 
 > **Como ler:** as entradas estão em ordem cronológica. As mais recentes ficam
 > no fim. Use o índice acima para navegar.
@@ -1320,6 +1321,101 @@ Depois de escrever a entrada, adicione uma linha no **Índice**.
   mudar, migrar para Neon Launch. Domínio próprio (`bloome.com.br`) fica
   como próximo passo de imagem.
 - **Arquivos:** `docs/DECISOES.md`, `README.md` (link do site)
+
+---
+
+## ADR-039 — Direções interativas de home para o "nível 2" visual (worktree `preview-visual-conversao`)
+
+- **Data:** 2026-12-16
+- **Autor:** mentor (IA), a pedido do dono do projeto
+- **Status:** Em progresso (protótipos; nada promovido ainda)
+- **Contexto:** as três visuais anteriores (`main`, `preview-paleta-aurea`,
+  `preview-visual-moderno`) não agradaram: o dono pediu **interatividade e
+  animação** (referências: página da AgentFlow com etiquetas que caem e se
+  organizam em colunas + pausa; landing "Veio", da biblioteca ProfitizeBuild,
+  onde o scroll dirige a foto até virar o produto) e rejeitou o visual
+  "editorial quente" da ADR-038 por ter "cara de IA" (creme + serifa itálica +
+  pill + eyebrows em caixa alta). A identidade deve orbitar a esfera atual da
+  Bloome, agora ancorada no **Catálogo em PDF da dona**
+  (`_interno/referencias/Catalogo-BLOOME.pdf`, 12 páginas, não versionado),
+  cuja paleta/fontes/logo/textos foram extraídos por script e refinados em
+  `docs/DESIGN-SYSTEM-BLOOME.md`. O MCP `https://mcp.profitize.com.br/mcp`
+  está bloqueado (401/OAuth + planos pagos; `claude mcp add --transport http
+  --scope user profitize https://mcp.profitize.com.br/mcp` + `/mcp` →
+  Authenticate); a página pública `/build/templates` foi consultada só como
+  repertório de interações (Veio, Prega, Breu, Malu Maré, Argila, etc.).
+- **Decisão:**
+  1. **Worktree/branch isolados:** pasta `../bloome-visual-conversao`, branch
+     `preview-visual-conversao` criada a partir de `main`, recebendo as 17
+     fotos de produto em alta resolução (1000×1250) copiadas de
+     `preview-visual-moderno` (ADR-038). `main`, `styles.css` e
+     `templates/index.html` não são tocados.
+  2. **Superfície de protótipo:** blueprint `prototipos.py` (rota
+     `/prototipos`) + `templates/prototipos/harness.html` + 3 parciais. O
+     harness segue a skill `prototype` (`.agents/skills/prototype/`):
+     picker flutuante com CSS/JS verbatim do `PICKER.md`, teclas 1–3,
+     ←/→, R (replay), estado em `?v=1|2|3`, troca instantânea por re-mount
+     em `<template>`. Dados (16 peças, preços, status, links e carrinho)
+     vêm do Supabase via `dados.listar_catalogos()` — nada de preço fixo.
+  3. **Design system derivado do PDF e refinado** (`docs/DESIGN-SYSTEM-BLOOME.md`):
+     cores `vinho #772E3F`, `creme #E8DEDC`, `malva #B98E98`,
+     `azul-maré #6989D3`, `azul-noite #243156`, `creme-ouro #DBD287`,
+     `dourado #E6A82E`, `tinta #2A1118`; fontes Google **Playfair Display**
+     (serifa ≈ TanHarmony), **Playball** (script ≈ MoonTime), **Poppins**
+     (≈ CerebriSans) e **Lato**; ornamento ✦; correção dos pares que
+     reprovavam AA no PDF (ex.: `#CB9398`/creme = 1,95:1).
+  4. **Assets novos extraídos do PDF** (versionados em `static/imgs/`):
+     19 pingentes recortados em `pingentes/*.jpg` (renderizados a 2,4× e
+     recortados das páginas 8–10, fundo `#E7DEDB`) e fotos de lifestyle
+     `look-vermelho.jpg`, `look-preto.jpg`, `mare-sol.jpg`.
+  5. **Três direções, cada uma com um eixo próprio:**
+     - **Fluxo** — pop gráfico/movimento: hero vinho com etiquetas de peça
+       que caem em gravidade e se organizam em 2 colunas (Catálogo Bloome 12 /
+       Cápsula Maré 4) com contadores, banner e botão pausar/retomar/rever.
+       Animação única em WAAPI (um `Animation` por etiqueta com keyframes
+       multi-offset: queda → repouso → organização), só `transform`/`opacity`,
+       seed determinística, pausa = `Animation.pause()` (contadores leem
+       `currentTime`), `prefers-reduced-motion` mostra o estado organizado
+       estático, marquee em CSS linear pausado fora da viewport.
+     - **Cinema** — foto dirigida pelo scroll ("filme sem vídeo"): seção
+       280vh com palco `position: sticky`, `view-timeline` + `animation-range`
+       para `clip-path` da foto hero-bloome expandir até full-bleed, título
+       sair e card "Cordão Amarração — R$ 30" (peça usada pela modelo da
+       esquerda) aparecer; fallback estático acessível fora de
+       `@supports (animation-timeline: view())` e em reduced-motion.
+     - **Vitrine** — conversão: hero escuro com destaque rotativo de 4
+       produtos (crossfade em `transition`, dots + pausar/retomar, sem
+       avanço automático em reduced-motion), catálogo claro com filtros
+       `aria-pressed` (Todas/16, Catálogo Bloome/12, Cápsula Maré/4) +
+       `aria-live`, banda Cápsula Maré que filtra e rola até o catálogo.
+  6. **Acessibilidade e movimento** seguem `.agents/skills/` do Emil
+     Kowalski (`emil-design-eng`, `animate`, `choreograph`, `prototype`,
+     `review-animations`, `acessibilidade`): foco visível ≥3:1 por seção,
+     alvos ≥44px, `aria-hidden` nos visuais decorativos, hover só em
+     `(hover: hover) and (pointer: fine)`, sem `transition: all`/`ease-in`
+     em UI (exceção: queda por gravidade do hero), stagger não uniforme.
+- **Alternativas consideradas:**
+  - Continuar editando `styles.css` da `preview-visual-moderno`: descartado —
+    o dono pediu construir do zero, sem partir daquela estrutura.
+  - Usar só o site da ProfitizeBuild como fonte: descartado — MCP exige
+    OAuth/plano pago (401) e os prompts são pagos; ficou o repertório público
+    + o PDF da dona + as referências enviadas pelo dono.
+  - Copiar as cores do PDF literalmente: descartado — vários pares
+    reprovam AA; o design system mantém os átomos e corrige os contrastes.
+  - Vídeo real no hero estilo "Veio": descartado — não há vídeo nos assets;
+    a coreografia de foto com scroll substitui (sem peso de mídia).
+- **Consequências:** a branch `preview-visual-conversao` é uma prévia
+  descartável: ao escolher a direção, a Fase 6 da skill `prototype` promove a
+  vencedora para `templates/index.html` (e `produto.html` se combinado) e
+  apaga a superfície `/prototipos` + este blueprint. **Estado no commit de
+  handoff:** Fluxo implementada e testada em desktop/estados; Cinema e
+  Vitrine ainda com placeholders (ver `HANDOFF.md` para o plano exato). O PDF
+  original e `_scratch/` ficam só na máquina do dono.
+- **Arquivos:** `app.py`, `prototipos.py`, `templates/prototipos/*`,
+  `static/css/prototipos/*`, `static/js/prototipos/*`,
+  `static/imgs/pingentes/*`, `static/imgs/look-*.jpg`,
+  `static/imgs/mare-sol.jpg`, `static/imgs/*.jpg` (17 fotos atualizadas),
+  `docs/DESIGN-SYSTEM-BLOOME.md`, `docs/DECISOES.md`, `HANDOFF.md`
 
 ---
 
