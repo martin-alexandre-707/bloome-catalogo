@@ -53,6 +53,7 @@
 | ADR-030 | 2026-11-27 | Estrutura | Aceita | URL do produto vira slug do nome (`/produtos/colar-inicial`); ID numérico sai |
 | ADR-033 | 2026-11-27 | Estrutura | Aceita | Modal de produto aposentado; o card leva à página `/produtos/<slug>` (substitui ADR-025) |
 | ADR-034 | 2026-11-27 | Estrutura | Aceita | Catálogo completo só na home; `/produtos` vira 301 para `/#catalogo-bloome` (substitui ADR-031) |
+| ADR-035 | 2026-12-15 | Infra | Aceita | Produção free: Render `bloome-catalogo` + Supabase com keep-alive externo; Neon descartado por ora |
 
 > **Como ler:** as entradas estão em ordem cronológica. As mais recentes ficam
 > no fim. Use o índice acima para navegar.
@@ -1286,6 +1287,39 @@ Depois de escrever a entrada, adicione uma linha no **Índice**.
 - **Arquivos:** `app.py`, `templates/index.html`, `templates/base.html`,
   `templates/carrinho.html`, `templates/favoritos.html`,
   `templates/produto.html`, `static/css/styles.css`
+
+---
+
+## ADR-035 — Produção free: Render + Supabase com keep-alive externo
+
+- **Data:** 2026-12-15
+- **Autor:** mentor (IA), a pedido do dono do projeto
+- **Status:** Aceita
+- **Contexto:** o site caiu com `500` porque o projeto Supabase free
+  pausa após ~7 dias sem atividade real no banco (query). O Render free
+  também dorme após ~15 min sem acesso. O projeto precisa ficar no ar
+  como produção de portfólio sem custo mensal por enquanto.
+- **Decisão:** manter o Supabase como único banco e o Render free como
+  hospedagem, com um **keep-alive externo** (cron-job.org, GET na home a
+  cada 10 min). A home foi escolhida no lugar de uma rota `/health`
+  porque já consulta o banco, não cria superfície nova e serve de teste
+  real. O serviço foi recriado como `bloome-catalogo`; o subdomínio
+  `*.onrender.com` é imutável e `bloome.onrender.com` já pertence a
+  outro app, por isso não há como remover o sufixo sem domínio próprio.
+- **Alternativas consideradas:**
+  - Neon free — rejeitado **por ora**: não pausa o projeto, mas o ping
+    24/7 consumiria as 100 CU-horas/mês e suspenderia o compute.
+  - Render Starter (US$ 7/mês) + Neon Launch — adiado: é o caminho para
+    produção paga, quando houver orçamento.
+  - Rota `/health` protegida por token — adiada: sem ganho relevante
+    sobre pingar a home.
+- **Consequências:** o ping usa ~730 das 750 h/mês do Render free; um
+  deploy extra pode encostar no limite e suspender o serviço até a
+  virada do mês. O cron-job.org desativa jobs após 25 falhas seguidas;
+  monitoramento por e-mail é obrigatório. Se a política do Supabase
+  mudar, migrar para Neon Launch. Domínio próprio (`bloome.com.br`) fica
+  como próximo passo de imagem.
+- **Arquivos:** `docs/DECISOES.md`, `README.md` (link do site)
 
 ---
 
