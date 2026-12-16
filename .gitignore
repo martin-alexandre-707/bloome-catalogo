@@ -13,5 +13,8 @@ venv/
 # Backups locais
 *.bak
 
+# Configuracoes locais do editor (cada pessoa tem as suas)
+.vscode/
+
 # Documentos internos de trabalho (fora do repositorio)
 _interno/
