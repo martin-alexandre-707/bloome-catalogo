@@ -1,6 +1,6 @@
 # Autenticação: sessões e cookies
 
-Como o Bloome sabe quem é quem entre uma página e outra — e por que isso é
+Como a Bloome sabe quem é quem entre uma página e outra — e por que isso é
 seguro o suficiente para o MVP.
 
 ## 1. O problema
@@ -17,7 +17,7 @@ cliente: alguém precisa entregar um crachá.
 
 ## 2. O que o Flask faz
 
-O Bloome usa a sessão nativa do Flask, que é **um cookie assinado** — não um
+A Bloome usa a sessão nativa do Flask, que é **um cookie assinado** — não um
 arquivo no servidor. O cookie carrega os dados da sessão em base64 e uma
 assinatura HMAC feita com `SECRET_KEY`.
 
@@ -117,7 +117,7 @@ def login_requerido(view):
 
 O parâmetro `next` devolve a pessoa ao lugar de onde saiu (o checkout, por
 exemplo). Como `next` vem da URL, ele passa por `_destino_seguro`: só caminhos
-internos são aceitos, senão vira um **open redirect** — um link do Bloome que
+internos são aceitos, senão vira um **open redirect** — um link da Bloome que
 jogaria a cliente em outro site.
 
 ## 7. Autorização por dono

@@ -1,4 +1,4 @@
-# Como rodar o Bloome em outro computador
+# Como rodar a Bloome em outro computador
 
 Guia para montar o projeto do zero em uma máquina com Windows, macOS ou Linux,
 usando um PostgreSQL instalado localmente. Funciona sem internet depois de

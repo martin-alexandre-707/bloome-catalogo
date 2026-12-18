@@ -1,6 +1,6 @@
 ---
 name: acessibilidade
-description: Audita acessibilidade e usabilidade do Bloome (WCAG 2.1 AA) nos templates Jinja e no CSS. Use antes e depois de alterar templates, CSS ou componentes de UI, ou antes de considerar uma página pronta.
+description: Audita acessibilidade e usabilidade da Bloome (WCAG 2.1 AA) nos templates Jinja e no CSS. Use antes e depois de alterar templates, CSS ou componentes de UI, ou antes de considerar uma página pronta.
 ---
 
 # Acessibilidade e usabilidade — Bloome
