@@ -1,6 +1,6 @@
 # Bloome — Catálogo
 
-Catálogo online de joias e acessórios artesanais da **Bloome**, desenvolvido em HTML e CSS puros, com foco em **acessibilidade** (diretrizes WCAG 2.1).
+Catálogo online de acessórios artesanais da **Bloome**, desenvolvido em HTML e CSS puros, com foco em **acessibilidade** (diretrizes WCAG 2.1).
 
 ## Como executar
 

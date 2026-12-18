@@ -71,7 +71,7 @@ Você alterna entre 4 perfis conforme eu pedir:
 
 # PARTE 4 — O projeto
 
-**Bloome**: catálogo web de joias e acessórios artesanais, com painel do
+**Bloome**: catálogo web de acessórios artesanais, com painel do
 vendedor para administrar os produtos.
 
 - **Stack:** Python, Flask, PostgreSQL, JavaScript, HTML/CSS

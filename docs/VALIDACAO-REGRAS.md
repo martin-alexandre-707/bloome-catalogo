@@ -91,7 +91,7 @@ O que **não** existe e é novo no `/adm`:
 - [x] Status: `aguardando_pagamento`, `pago`, `pago_sem_estoque`, `em_producao`, `pronto_para_retirada`, `enviado`, `entregue`, `cancelado`.
 - [x] Nunca guardar dado de cartão.
 - [x] Conta no checkout **obrigatória**: e-mail + senha, histórico e rastreio.
-- [x] Layout do checkout **autoral, com a cara do Bloome**; o print da referência serve só para as funções (resumo, etapas, pagamento), não para copiar o visual.
+- [x] Layout do checkout **autoral, com a cara da Bloome**; o print da referência serve só para as funções (resumo, etapas, pagamento), não para copiar o visual.
 
 ---
 

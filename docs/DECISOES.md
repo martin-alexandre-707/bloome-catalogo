@@ -277,13 +277,13 @@
 - **Data:** 2026-11-10
 - **Autor:** Equipe Bloome *(decisão)* · Claude *(registro)*
 - **Status:** Aceita
-- **Contexto:** o escopo do produto descrevia o Bloome como catálogo **+ sistema
+- **Contexto:** o escopo do produto descrevia a Bloome como catálogo **+ sistema
   de gestão com IA e Text-to-SQL** (briefing, Parte 4). O time decidiu cortar
   essa parte.
-- **Decisão:** o Bloome fica sendo **catálogo + painel do vendedor**. Sistema de
+- **Decisão:** a Bloome fica sendo **catálogo + painel do vendedor**. Sistema de
   gestão com IA e Text-to-SQL **não faz parte do escopo**.
 - **Motivo:** o sistema de gestão com IA e Text-to-SQL **não faz parte deste
-  projeto**. O Bloome é um catálogo com painel do vendedor; IA e Text-to-SQL
+  projeto**. A Bloome é um catálogo com painel do vendedor; IA e Text-to-SQL
   pertencem a outro escopo. Não houve motivo técnico ligado ao código existente.
 - **Alternativas consideradas:**
   - Manter no MVP — fugiria do escopo deste projeto.
