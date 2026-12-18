@@ -60,6 +60,12 @@
 | ADR-042 | 2026-12-16 | Front/Visual | Proposta (coreografia com sentido nas 3; aguardando escolha do dono) | Substitui o hero de etiquetas da Fluxo por vitrine em atos com peças reais; Cinema com transição de cena, títulos em máscara, cascata e destaque em camadas; Vitrine com wipe/pan, texto em máscara, barra de tempo, filtros com FLIP e parallax de ponteiro; nada promovido |
 | ADR-043 | 2026-12-16 | Front/Visual | Aceita para a branch de preview (sem merge na main) | Home principal `/` vira comparador com picker “Atual · Fluxo · Cinema · Vitrine” (Atual = home de produção em iframe via `/home-atual`); `/prototipos` mantém o modo teste abrindo em Fluxo; URLs `?v=0..3`; commit na `preview-visual-conversao` para servidor Render separado |
 | ADR-044 | 2026-12-16 | Front/Visual | Proposta (rodada UAU na branch de preview; aguardando escolha do dono) | Hero foto-forward e interativo nas 3 (Fluxo em 2 colunas com look dominante; Cinema com foto em tela cheia e título sobreposto + filme 200vh; Vitrine com destaque 480px, foto antes dos CTAs no mobile e tilt/brilho de ponteiro), parallax de ponteiro em camadas, scroll mais curto e seções compactas |
+| ADR-045 | 2026-12-18 | Processo | Aceita | Adoção de SDD com GitHub Spec Kit 1.5.1 (integração `opencode`, scripts Python) na branch de preview; constituição espelha o `AGENTS.md`; `opencode.jsonc` na pasta pai carrega `AGENTS.md` + constituição; comandos `/speckit.*` disponíveis no workspace pai |
+| ADR-046 | 2026-12-18 | Processo | Aceita | Formato fixo nas respostas da IA: Guia SDD no topo (✅/▶️/⬜) e sugestão do próximo passo com o porquê no fim; guia passo a passo simplificado na constituição (versão 1.1.0) |
+| ADR-047 | 2026-12-18 | Processo | Aceita | Skills do `bloome-visual-conversao/.agents/skills` carregadas no workspace pai via `"skills"` no `opencode.jsonc`; OpenCode só descobre skills na pasta atual e acima, não em subpastas |
+| ADR-048 | 2026-12-18 | Processo | Aceita | Subagente `auditor-wcag` (que só existia em `.claude/agents/`, formato Claude Code) portado para `.opencode/agents/auditor-wcag.md` na pasta pai, em formato OpenCode, somente leitura |
+| ADR-049 | 2026-12-18 | Processo | Aceita | Skills externas instaladas na pasta pai via `npx skills` em `.agents/skills/`: 11 skills (Frontend Design, Agent Browser, Web Design Guidelines, HyperFrames + 7 do pacote); `style-sampling` descartada por não trazer `SKILL.md` (skill paga/Pro); `mattpocock/skills` pendente de escolha |
+| ADR-050 | 2026-12-18 | Processo | Aceita | Do `mattpocock/skills`, instaladas só `grill-me` e sua dependência `grilling` (12+2 skills no total); as outras 37 continuam fora |
 
 > **Como ler:** as entradas estão em ordem cronológica. As mais recentes ficam
 > no fim. Use o índice acima para navegar.
@@ -292,13 +298,13 @@
 - **Data:** 2026-11-10
 - **Autor:** Equipe Bloome *(decisão)* · Claude *(registro)*
 - **Status:** Aceita
-- **Contexto:** o escopo do produto descrevia o Bloome como catálogo **+ sistema
+- **Contexto:** o escopo do produto descrevia a Bloome como catálogo **+ sistema
   de gestão com IA e Text-to-SQL** (briefing, Parte 4). O time decidiu cortar
   essa parte.
-- **Decisão:** o Bloome fica sendo **catálogo + painel do vendedor**. Sistema de
+- **Decisão:** a Bloome fica sendo **catálogo + painel do vendedor**. Sistema de
   gestão com IA e Text-to-SQL **não faz parte do escopo**.
 - **Motivo:** o sistema de gestão com IA e Text-to-SQL **não faz parte deste
-  projeto**. O Bloome é um catálogo com painel do vendedor; IA e Text-to-SQL
+  projeto**. A Bloome é um catálogo com painel do vendedor; IA e Text-to-SQL
   pertencem a outro escopo. Não houve motivo técnico ligado ao código existente.
 - **Alternativas consideradas:**
   - Manter no MVP — fugiria do escopo deste projeto.
@@ -1975,6 +1981,211 @@ Depois de escrever a entrada, adicione uma linha no **Índice**.
   `static/js/prototipos/vitrine.js`, `docs/DECISOES.md`, `HANDOFF.md`,
   `.agents/skills/acessibilidade/SKILL.md`,
   `.agents/skills/review-animations/STANDARDS.md`
+
+---
+
+## ADR-045 — SDD com GitHub Spec Kit na branch de preview
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita
+- **Contexto:** O time quer trabalhar com Spec-Driven Development (SDD) usando
+  o GitHub Spec Kit sem sair do OpenCode e sem perder as regras que já valem no
+  `AGENTS.md`. O workspace aberto é a pasta pai, que contém 3 repositórios de
+  teste; a branch `preview-visual-conversao` foi escolhida como alvo por ter as
+  abinhas das direções visuais e ser mais fácil de testar.
+- **Decisão:** Instalar Spec Kit CLI 1.5.1 (via `uv`) e inicializar o projeto
+  `bloome-visual-conversao` com integração `opencode` e scripts Python
+  (`--script py`, pois não há PowerShell 7). A constituição
+  `.specify/memory/constitution.md` espelha as regras do `AGENTS.md`. Na pasta
+  pai, um `opencode.jsonc` carrega `AGENTS.md` + constituição em toda sessão, e
+  comandos `/speckit.*` no workspace pai encaminham para os comandos oficiais do
+  repositório.
+- **Motivo técnico:** apenas o repositório de preview tem as abinhas das 3
+  direções visuais (Fluxo, Cinema, Vitrine) para testar; quando o dono escolher
+  a versão final, o fluxo SDD é replicado no repositório `bloome-catalogo`.
+  Carregar as regras via `opencode.jsonc` resolve o fato de o OpenCode ler
+  `AGENTS.md` de pasta superior e só descobrir `AGENTS.md` de subpasta ao
+  explorar arquivos.
+- **Alternativas consideradas:**
+  - Inicializar direto no `bloome-catalogo-main` — descartado por ora: o alvo
+    de teste atual é a branch de preview.
+  - Abrir o OpenCode dentro do repositório de preview — descartado: o time
+    quer continuar no workspace pai com os 3 projetos visíveis.
+  - Copiar as regras do `AGENTS.md` para dentro da constituição sem
+    referência — descartado: a constituição referencia o `AGENTS.md` como fonte
+    operacional para evitar divergência.
+- **Consequências:** o repositório ganha `.specify/`, `.opencode/commands/` e
+  `.ignore` (últimas linhas do `.ignore` mantêm visíveis os arquivos ocultos
+  do Spec Kit ao Glob do OpenCode). A pasta pai ganha `opencode.jsonc`,
+  `.opencode/commands/` (atalhos `/speckit.*`) e continua fora de git. Nada é
+  promovido para a `main` nem para `bloome-catalogo` sem escolha da versão
+  final.
+- **Arquivos:** `.specify/memory/constitution.md`,
+  `.specify/*`, `.opencode/commands/speckit.*.md`, `.ignore`,
+  `docs/DECISOES.md`; na pasta pai: `opencode.jsonc`,
+  `.opencode/commands/speckit.*.md`
+
+---
+
+## ADR-046 — Formato fixo nas respostas da IA: Guia SDD no topo e próximo passo no fim
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita
+- **Contexto:** O guia SDD enviado à equipe estava em formato de tabela densa e
+  não ficava visível durante o trabalho. O time pediu que o passo a passo fique
+  fixado no início de toda mensagem da IA (para sempre saber onde estamos) e
+  que toda resposta termine sugerindo o próximo passo com explicação simples do
+  porquê (ex.: "vamos para o analyze porque ele confere se spec, plano e
+  tarefas combinam").
+- **Decisão:** A constituição (versão 1.0.0 → 1.1.0) ganha o princípio VI
+  (NÃO NEGOCIÁVEL): toda resposta da IA abre com a linha fixa do Guia SDD
+  (✅ feito · ▶️ atual · ⬜ pendente) e fecha com "➡️ Próximo passo:
+  `/speckit.<comando>` — o que faz, com analogia — porque (motivo)". A seção
+  "Guia SDD (passo a passo simplificado)" na constituição reúne a trilha
+  revisada em linguagem simples.
+- **Motivo técnico:** a linha fixa no topo funciona como um "GPS" (mostra onde
+  estamos e o que falta); a sugestão no rodapé reduz a dúvida do time sobre o
+  próximo comando e o motivo de rodá-lo. Fica na constituição porque ela é
+  carregada automaticamente pelo OpenCode em toda sessão via `opencode.jsonc`.
+- **Alternativas consideradas:**
+  - Colocar a regra só no `AGENTS.md` — descartado: o time pediu na
+    constituição e ela também é carregada em toda sessão.
+  - Colar a tabela completa do guia em toda mensagem — descartado: gasta
+    contexto e polui a conversa; a linha compacta do Guia SDD no topo cumpre o
+    papel e a versão completa fica na constituição.
+  - Deixar a sugestão do próximo passo só quando o time perguntar — descartado:
+    o pedido é que seja sempre.
+- **Consequências:** toda mensagem da IA na branch de preview passa a abrir com
+  a trilha SDD e fechar com o próximo passo explicado. A constituição vai a
+  1.1.0 (mudança MINOR: nova regra, sem quebrar princípio existente).
+- **Arquivos:** `.specify/memory/constitution.md`, `docs/DECISOES.md`
+
+---
+
+## ADR-047 — Skills do preview visíveis no workspace pai
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita
+- **Contexto:** O OpenCode está aberto na pasta pai do workspace, mas as skills
+  de design/animação/acessibilidade do projeto de preview ficam em
+  `bloome-visual-conversao/.agents/skills/`. O OpenCode descobre skills na
+  pasta atual e nas pastas acima (ancestrais), não em subpastas; ao limpar a
+  conversa, essas skills não apareceriam automaticamente.
+- **Decisão:** Adicionar `"skills": ["bloome-visual-conversao/.agents/skills"]`
+  no `opencode.jsonc` da pasta pai (caminho relativo ao diretório ativo do
+  OpenCode).
+- **Motivo técnico:** a lista explícita de `skills` no config é a forma
+  suportada de apontar um diretório fora da árvore de ancestrais; evita copiar
+  ou duplicar as 23 skills dentro da pasta pai.
+- **Alternativas consideradas:**
+  - Abrir o OpenCode dentro do repositório de preview — descartado: o time
+    quer continuar no workspace pai com os 3 projetos.
+  - Copiar `.agents/skills` para a raiz — descartado: duplicaria arquivos e
+    perderia a fonte única no repositório.
+- **Consequências:** as skills do preview passam a ser oferecidas na sessão
+  aberta na pasta pai; ao migrar para o `bloome-catalogo`, aponte a entrada
+  para o diretório de skills do novo repositório.
+- **Arquivos:** `opencode.jsonc` (pasta pai), `docs/DECISOES.md`
+
+---
+
+## ADR-048 — Subagente `auditor-wcag` portado para o OpenCode
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita
+- **Contexto:** O agente `auditor-wcag` existia só em
+  `.claude/agents/auditor-wcag.md` (formato Claude Code, com `tools: Read, Grep,
+  Glob` e `model: sonnet`). O OpenCode descobre subagentes em `.opencode/agents/`
+  (na pasta atual ou acima), não em `.claude/agents/`, e está aberto na pasta
+  pai; então o agente não estava disponível nesta sessão.
+- **Decisão:** Criar `.opencode/agents/auditor-wcag.md` na pasta pai em formato
+  OpenCode: `mode: subagent`, permissões negando `edit` e `shell` (somente
+  leitura), sem `model` fixo (herda o da sessão). O corpo é o mesmo do agente
+  original, com os caminhos ajustados para `bloome-visual-conversao/` e a
+  referência ao checklist virando a skill `acessibilidade`.
+- **Motivo técnico:** o conteúdo do agente é o mesmo do catálogo (arquivos
+  idênticos nos dois repos); só faltava o OpenCode enxergá-lo. Negar `edit` e
+  `shell` preserva o papel de auditor que não escreve código.
+- **Alternativas consideradas:**
+  - Copiar `.claude/agents/auditor-wcag.md` sem mudar nada — descartado:
+    `model: sonnet` não é `provider/model` válido no OpenCode e `tools:` é
+    campo legado do V1.
+  - Deixar o agente só no `.claude/agents/` — descartado: não fica disponível
+    no OpenCode aberto na pasta pai.
+- **Consequências:** o subagente `auditor-wcag` pode ser chamado na sessão
+  aberta na pasta pai; o original em `.claude/agents/` continua intacto nos
+  dois repositórios. Não testei o carregamento até abrir nova sessão/reload.
+- **Arquivos:** `.opencode/agents/auditor-wcag.md` (pasta pai),
+  `docs/DECISOES.md`
+
+---
+
+## ADR-049 — Skills externas no workspace pai via `npx skills`
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita
+- **Contexto:** O dono pediu instalar skills de terceiros no OpenCode aberto
+  na pasta pai (`bloome-catalogo-main`): `frontend-design` (Anthropic),
+  `web-design-guidelines` (Vercel), `agent-browser` (Vercel) e o pacote
+  HyperFrames (`heygen-com/hyperframes`).
+- **Decisão:** Instalar com `npx -y skills@latest add ... -a opencode -y
+  --copy --no-gitignore`, na pasta pai, em `.agents/skills/`. Ficaram 11
+  skills registradas em `skills-lock.json`: `frontend-design`,
+  `agent-browser`, `web-design-guidelines`, `hyperframes`,
+  `hyperframes-cli`, `hyperframes-registry`, `figma`, `media-use`,
+  `remotion-to-hyperframes`, `reverse-any-video`, `slideshow`.
+- **Motivo técnico:** o OpenCode só descobre skills na pasta atual ou acima;
+  a pasta pai é o workspace real da sessão. O lockfile registra origem e hash
+  de cada skill, permitindo reinstalar com `npx skills install`.
+- **Alternativas consideradas:**
+  - `style-sampling` — descartada: o diretório veio sem `SKILL.md` (skill
+    paga/Pro no HyperFrames); foi removido o diretório vazio.
+  - `mattpocock/skills` — ainda não instalado: são 40 skills; aguardando o
+    dono escolher entre todas ou um subconjunto.
+- **Consequências:** as 11 skills ficam disponíveis em novas sessões abertas
+  na pasta pai; `skills-lock.json` e `.agents/skills/` não são versionados
+  (a pasta pai não é repositório git). Na migração para o `bloome-catalogo`,
+  repetir a instalação no novo repositório.
+- **Arquivos:** `.agents/skills/` e `skills-lock.json` (pasta pai),
+  `docs/DECISOES.md`. *(Não testado o carregamento em sessão nova; as 11 já
+  apareceram na lista de skills desta sessão.)*
+
+---
+
+## ADR-050 — Do `mattpocock/skills`, instalar `grill-me` + `grilling`
+
+- **Data:** 2026-12-18
+- **Autor:** Equipe Bloome (decisão) · IA Mentor (registro)
+- **Status:** Aceita — complementa a ADR-049 (que deixava o `mattpocock/skills`
+  pendente)
+- **Contexto:** O dono pediu a skill `grill-me` do repositório
+  `mattpocock/skills` (link `tree/main/grill-me`). Ao instalar, o
+  `SKILL.md` dela só diz "Call the Skill tool with `grilling`" — ou seja, ela
+  é um atalho para a skill `grilling` (em `skills/productivity/grilling`), que
+  não estava instalada.
+- **Decisão:** Instalar `grill-me` e a dependência `grilling` via
+  `npx -y skills@latest add mattpocock/skills --skill <nome> -a opencode -y
+  --copy --no-gitignore`. Total no workspace pai: 13 skills registradas em
+  `skills-lock.json` (11 anteriores + 2). As outras 37 do repositório
+  continuam não instaladas.
+- **Motivo técnico:** sem `grilling`, a `grill-me` não teria o que chamar e
+  ficaria quebrada; instalar as duas mantém o atalho funcional. O
+  `disable-model-invocation: true` na `grill-me` faz ela ser disparada pelo
+  usuário (não por invocação automática do modelo).
+- **Alternativas consideradas:**
+  - Instalar só `grill-me` — descartado: ficaria apontando para skill
+    inexistente.
+  - Instalar as 39 do `mattpocock/skills` — descartado: o dono pediu só uma.
+- **Consequências:** `grilling` aparece na lista de skills da sessão;
+  `grill-me` fica como atalho de invocação do usuário. Não testei o uso em
+  sessão nova.
+- **Arquivos:** `.agents/skills/grill-me/`, `.agents/skills/grilling/` e
+  `skills-lock.json` (pasta pai), `docs/DECISOES.md`
 
 ---
 
